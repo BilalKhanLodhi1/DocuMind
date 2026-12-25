@@ -11,7 +11,7 @@ from documind.domain.errors import ConversionError
 class Pdf2DocxConverter:
     """Implements ``DocumentConverter`` for PDF to DOCX.
 
-    Tables without visible borders become plain text.
+    Heading and list styles are lost. Tables without visible borders can become plain text.
     """
 
     def convert(self, source: Path, output: Path) -> None:

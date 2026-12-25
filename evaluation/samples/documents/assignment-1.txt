@@ -1,0 +1,5 @@
+Course: Statistics 201. Homework 4. Due: Friday 12 June. Answer all questions and show your
+work.
+Question 1 (5 marks). A sample of 40 light bulbs has a mean life of 1,020 hours. Calculate a 95
+percent confidence interval. Question 2 (10 marks). Explain the difference between a type I and
+a type II error. Late submissions lose 10 percent per day.

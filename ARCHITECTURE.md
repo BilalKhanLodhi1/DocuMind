@@ -145,6 +145,9 @@ documind/
 │   └── integration/
 ├── evaluation/
 │   ├── samples/               # self-written or openly licensed only
+│   ├── results/               # saved output of evaluate.py
+│   ├── scoring.py
+│   ├── ratings.md             # human scores for the summaries
 │   └── evaluate.py
 └── docs/
     ├── decisions.md

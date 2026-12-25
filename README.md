@@ -56,7 +56,7 @@ downloads two AI models (1.6 GB). After that it works without the internet. Pres
 - Scanned documents, password-protected files, macros and old `.doc` files are not supported.
 - Summaries can miss the main point or contain mistakes. Always check important facts.
 - Smart Split cannot separate two documents of the same type in a row.
-- PDF to Word turns tables without borders into plain text.
+- PDF to Word loses heading and list styles, and can turn tables without borders into plain text.
 
 ## Development
 
@@ -69,6 +69,8 @@ docker compose run --rm --build integration  # real models and tools; start the 
 - [ARCHITECTURE.md](ARCHITECTURE.md): design, rules and specifications
 - [docs/decisions.md](docs/decisions.md): choices and their trade-offs
 - [docs/debugging-log.md](docs/debugging-log.md): real bugs and how they were fixed
+- [evaluation/README.md](evaluation/README.md): measured results and how to repeat them
+- [docs/refactoring-log.md](docs/refactoring-log.md): how the code was improved
 - [docs/ai-usage.md](docs/ai-usage.md): what AI produced and how it was checked
 
 The layers are `domain` (rules), `services` (use cases), `ports` (interfaces), `adapters` (real tools)

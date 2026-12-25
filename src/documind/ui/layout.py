@@ -83,8 +83,8 @@ def _classify_tab(handlers: Handlers) -> None:
 
 def _convert_tab(handlers: Handlers) -> None:
     gr.Markdown(
-        f"Word becomes PDF, and PDF becomes Word (up to {_FILE_LIMIT}). In PDF to Word, tables "
-        "without borders become plain text."
+        f"Word becomes PDF, and PDF becomes Word (up to {_FILE_LIMIT}). PDF to Word keeps the "
+        "words, but heading and list styles are lost, and tables without borders can become text."
     )
     with gr.Row():
         with gr.Column():

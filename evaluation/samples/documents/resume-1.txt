@@ -1,0 +1,5 @@
+Daniel Okafor. Mechanical Engineer. daniel@example.com
+Experience. Senior Engineer, Alder Pumps, 2021 to present: led a team of four and reduced
+testing time by 30 percent. Design Engineer, Norvik Machines, 2017 to 2021.
+Education. BEng Mechanical Engineering, 2017. Skills: SolidWorks, MATLAB, project planning.
+Languages: English, French.
