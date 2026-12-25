@@ -36,6 +36,8 @@ def build_page(handlers: Handlers, hosted: bool) -> gr.Blocks:
             _convert_tab(handlers)
         with gr.Tab("Merge and split"):
             _merge_and_split_tab(handlers)
+        with gr.Tab("Smart Split"):
+            _smart_split_tab(handlers)
     page.queue(max_size=20)
     return page
 
@@ -117,6 +119,47 @@ def _merge_and_split_tab(handlers: Handlers) -> None:
             split = gr.Button("Split", variant="primary")
         parts = gr.File(label="New PDFs", file_count="multiple", interactive=False)
     _on_click(split, handlers.split, [file, ranges], [parts], _FILE_QUEUE, "split")
+
+
+def _smart_split_tab(handlers: Handlers) -> None:
+    def suggest(file: str | None, progress: gr.Progress = gr.Progress()) -> object:  # noqa: B008
+        return handlers.suggest(
+            file, lambda done, total: progress((done, total), desc="Reading pages", unit="pages")
+        )
+
+    gr.Markdown(
+        "Finds where one document ends and the next begins in a PDF that holds several (up to "
+        f"{_FILE_LIMIT}). Allow a few seconds for each page. Scans are not supported.\n\n"
+        "Check the suggestion before you split. An unclear page is grouped with the page before "
+        "it, and two documents of the same type in a row look like one."
+    )
+    with gr.Row():
+        with gr.Column():
+            file = gr.File(label="Combined PDF", file_types=[".pdf"])
+            find = gr.Button("1. Suggest", variant="primary")
+        with gr.Column():
+            table = gr.Dataframe(
+                headers=["Pages", "Type", "Confidence", "Unclear pages"],
+                label="Suggestion",
+                interactive=False,
+            )
+            ranges = gr.Textbox(
+                label="Pages for each new PDF (edit if needed)",
+                placeholder="1-3,4-5",
+                max_length=1000,
+            )
+            split = gr.Button("2. Split", variant="primary")
+            parts = gr.File(label="New PDFs", file_count="multiple", interactive=False)
+            gr.Markdown(_AI_NOTE)
+    # A suggestion for one file must never be applied to another.
+    file.change(
+        lambda: (None, "", None),
+        outputs=[table, ranges, parts],
+        queue=False,
+        api_visibility="private",
+    )
+    _on_click(find, suggest, [file], [table, ranges], _AI_QUEUE, "suggest")
+    _on_click(split, handlers.split, [file, ranges], [parts], _FILE_QUEUE, "smart_split")
 
 
 def _text_or_file() -> tuple[gr.Textbox, gr.File]:

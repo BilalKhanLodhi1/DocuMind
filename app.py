@@ -26,6 +26,7 @@ from documind.adapters.text_extractor import FileTextExtractor
 from documind.services.classification import ClassificationService
 from documind.services.conversion import ConversionService
 from documind.services.pdf_tools import PdfTools
+from documind.services.smart_split import SmartSplitService
 from documind.services.summarization import SummarizationService
 from documind.ui.handlers import Handlers
 from documind.ui.layout import build_page
@@ -35,11 +36,13 @@ def create_page() -> gr.Blocks:
     """Load the models and connect every part."""
     extractor = FileTextExtractor()
     editor = PypdfEditor()
+    types = ClassificationService(HuggingFaceClassifier(), extractor)
     handlers = Handlers(
         SummarizationService(HuggingFaceSummarizer(), LangdetectDetector(), extractor),
-        ClassificationService(HuggingFaceClassifier(), extractor),
+        types,
         ConversionService(LibreOfficeConverter(), Pdf2DocxConverter(), editor),
         PdfTools(editor),
+        SmartSplitService(types, extractor),
     )
     return build_page(handlers, hosted="SPACE_ID" in os.environ)
 

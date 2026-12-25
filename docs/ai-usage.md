@@ -9,6 +9,7 @@ Tool: Claude Code (Claude Opus 5.6). Entries record what actually happened.
 | 25 Dec 2026 | Phase 2: merge, split, both conversions and their tests | Unit tests with fakes; integration tests with real pypdf, pdf2docx and LibreOffice | See mistakes 4 and 5 |
 | 25 Dec 2026 | Phase 3: summarizing, classifying, reading files and their tests | Unit tests with fakes; integration tests with both real models; reading real summaries | See mistakes 6 and 7 |
 | 25 Dec 2026 | Phase 4: page, GPU wrapper, README, Space deployment | Unit tests; page tests over HTTP; every tab used in Chrome with the real models | See mistakes 8 and 9 |
+| 25 Dec 2026 | Phase 5: Smart Split | Unit tests, including every mix of 2 to 4 pages; the real model in Chrome on an 11-page PDF | See mistakes 11 and 12 |
 
 ## AI mistakes
 1. It reported that the first image build had succeeded. The build had failed because the log
@@ -27,6 +28,9 @@ Tool: Claude Code (Claude Opus 5.6). Entries record what actually happened.
    Gradio setting. Recording the browser's requests showed the real reason.
 10. It reported the app as working offline after tests that used a special offline setting. A
     normal offline start was very slow (bug 6).
+11. Its coverage setting hid whole functions, so its earlier "100%" was not the full picture
+    (bug 7).
+12. Its page text suggested using scans, which the app does not support.
 
 ## Student review
 To be completed by the student: which code was read, what was questioned and what was changed.

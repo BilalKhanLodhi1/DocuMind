@@ -5,7 +5,7 @@ This module does not import Gradio, so it can be tested without a browser.
 
 import logging
 import traceback
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from documind.domain.errors import DocuMindError, EmptyInputError
@@ -13,6 +13,7 @@ from documind.domain.models import SummaryLength
 from documind.services.classification import ClassificationService
 from documind.services.conversion import ConversionService
 from documind.services.pdf_tools import PdfTools
+from documind.services.smart_split import SmartSplitService
 from documind.services.summarization import SummarizationService
 from documind.ui.work_folder import work_folder
 
@@ -28,11 +29,13 @@ class Handlers:
         types: ClassificationService,
         conversion: ConversionService,
         pdf_tools: PdfTools,
+        smart_split: SmartSplitService,
     ) -> None:
         self._summaries = summaries
         self._types = types
         self._conversion = conversion
         self._pdf_tools = pdf_tools
+        self._smart_split = smart_split
 
     def summarize(self, text: str, file: str | None, length: str) -> tuple[str, str]:
         """Return the summary and a line about it. A file is used instead of the text."""
@@ -77,6 +80,22 @@ class Handlers:
         source = _required(file)
         with work_folder() as folder:
             return [str(path) for path in self._pdf_tools.split(source, ranges, folder)]
+
+    def suggest(
+        self, file: str | None, on_progress: Callable[[int, int], None]
+    ) -> tuple[list[list[str]], str]:
+        """Return table rows that explain the suggestion, and its ranges as editable text."""
+        suggestions = self._smart_split.suggest(_required(file), on_progress)
+        rows = [
+            [
+                str(item.page_range),
+                item.label.capitalize(),
+                f"{item.confidence:.0%}" if item.confidence else "None",
+                ", ".join(map(str, item.unclear_pages)) or "None",
+            ]
+            for item in suggestions
+        ]
+        return rows, ",".join(str(item.page_range) for item in suggestions)
 
 
 def friendly_message(error: Exception) -> str:

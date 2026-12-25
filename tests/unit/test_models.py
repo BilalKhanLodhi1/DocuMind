@@ -62,3 +62,8 @@ def test_classification_rejects_inconsistent_scores(
 def test_split_suggestion_rejects_invalid_confidence() -> None:
     with pytest.raises(ValueError, match="probability"):
         SplitSuggestion(PageRange(1, 2), "invoice", 1.5)
+
+
+def test_split_suggestion_rejects_unclear_pages_outside_the_range() -> None:
+    with pytest.raises(ValueError, match="in the range"):
+        SplitSuggestion(PageRange(1, 2), "invoice", 0.9, unclear_pages=(3,))

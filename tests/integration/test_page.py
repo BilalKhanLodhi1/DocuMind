@@ -18,6 +18,7 @@ from documind.adapters.text_extractor import FileTextExtractor  # noqa: E402
 from documind.services.classification import ClassificationService  # noqa: E402
 from documind.services.conversion import ConversionService  # noqa: E402
 from documind.services.pdf_tools import PdfTools  # noqa: E402
+from documind.services.smart_split import SmartSplitService  # noqa: E402
 from documind.services.summarization import SummarizationService  # noqa: E402
 from documind.ui.handlers import Handlers  # noqa: E402
 from documind.ui.layout import build_page  # noqa: E402
@@ -36,11 +37,13 @@ class BrokenDetector(FakeLanguageDetector):
 @pytest.fixture(scope="module")
 def client(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Client]:
     editor, extractor = PypdfEditor(), FileTextExtractor()
+    types = ClassificationService(FakeClassifier(), extractor)
     handlers = Handlers(
         SummarizationService(FakeSummarizer("A summary."), BrokenDetector(), extractor),
-        ClassificationService(FakeClassifier(), extractor),
+        types,
         ConversionService(LibreOfficeConverter(), Pdf2DocxConverter(), editor),
         PdfTools(editor),
+        SmartSplitService(types, extractor),
     )
     page = build_page(handlers, hosted=True)
     _, url, _ = page.launch(
@@ -83,6 +86,20 @@ def test_files_can_be_uploaded_and_downloaded(client: Client, pdf: Path) -> None
     assert client.predict(file, api_name="/convert").endswith("converted.docx")
 
 
+def test_smart_split_suggests_then_splits(client: Client, tmp_path: Path) -> None:
+    path = tmp_path / "combined.pdf"
+    with pymupdf.open() as document:
+        for word in ("invoice", "invoice", "letter"):
+            document.new_page().insert_text((72, 72), f"{word} " * 12)
+        document.save(path)
+    file = handle_file(str(path))
+    table, ranges = client.predict(file, api_name="/suggest")
+    assert [row[:2] for row in table["data"]] == [["1-2", "Invoice"], ["3", "Letter"]]
+    assert ranges == "1-2,3"
+    parts = client.predict(file, ranges, api_name="/smart_split")
+    assert [page_count(part) for part in parts] == [2, 1]
+
+
 def test_errors_are_friendly(client: Client, pdf: Path) -> None:
     with pytest.raises(AppError, match="3 words"):
         client.predict("only three words", None, "short", api_name="/summarize")
@@ -104,7 +121,7 @@ def test_every_button_is_enabled_again_after_success_and_failure(client: Client)
     """Regression test for bug 5 in docs/debugging-log.md."""
     steps = client.config["dependencies"]
     actions = [step for step in steps if step["api_visibility"] == "undocumented"]
-    assert len(actions) == 5
+    assert len(actions) == 7
     for action in actions:
         following = [step for step in steps if step["trigger_after"] == action["id"]]
         assert sorted(step["trigger_only_on_failure"] for step in following) == [False, True]

@@ -91,3 +91,10 @@ Each entry gives the options, the choice, the reason and the trade-off.
 - **Measured:** the same summary took 4.4 and 4.1 s with 12 threads, 2.9 and 2.8 s with 6, and
   2.8 s with 4.
 - **Trade-off:** on a machine whose processors are all real cores, half of them stay idle.
+
+## 14. Show unclear pages in Smart Split (25 Dec 2026)
+- **Options:** follow the grouping rule silently; also list the pages that were unclear.
+- **Choice:** list them in the suggestion.
+- **Reason:** in a trial, a resume scored 0.46, just under the 0.50 limit, and was grouped with the
+  report before it. In an 11-page PDF, the list pointed to that page.
+- **Trade-off:** one more column to explain. The limit was not changed to fit this one trial.
