@@ -153,7 +153,9 @@ documind/
     ├── decisions.md
     ├── debugging-log.md
     ├── refactoring-log.md
-    └── ai-usage.md
+    ├── ai-usage.md
+    ├── DocuMind-report.docx
+    └── DocuMind-slides.pptx
 ```
 
 ## 6. Core types and interfaces
