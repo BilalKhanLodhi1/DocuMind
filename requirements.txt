@@ -1,0 +1,10 @@
+# Runtime dependencies. torch comes from the CPU-only index (no CUDA packages).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.13.0+cpu
+transformers==5.27.1
+sentencepiece==0.2.3
+gradio==6.34.0
+pypdf==7.4.2
+pdf2docx==0.5.13
+python-docx==1.2.0
+langdetect==1.0.9
