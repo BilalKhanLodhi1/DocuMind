@@ -1,0 +1,3 @@
+Programming Lab 6. In pairs, implement a queue using two stacks. Your class must provide
+enqueue, dequeue and size. Write at least five unit tests. Upload one ZIP file to the course
+page before the next lab. Bonus: explain why dequeue takes constant time on average.

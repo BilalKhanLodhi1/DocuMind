@@ -98,3 +98,11 @@ Each entry gives the options, the choice, the reason and the trade-off.
 - **Reason:** in a trial, a resume scored 0.46, just under the 0.50 limit, and was grouped with the
   report before it. In an 11-page PDF, the list pointed to that page.
 - **Trade-off:** one more column to explain. The limit was not changed to fit this one trial.
+
+## 15. Keep the confidence limit at 0.50 (25 Dec 2026)
+- **Options:** 0.30 to 0.80, compared in `evaluation/results/classify.json`.
+- **Choice:** keep 0.50.
+- **Reason:** on 21 samples, all 20 answers above 0.50 were right and the one wrong answer scored
+  0.41. Limits from 0.50 to 0.70 gave the same result, and 0.80 hid one right answer.
+- **Trade-off:** 21 samples are too few to prove a best value. In an earlier trial a correct resume
+  scored 0.46, so some right answers will be shown as uncertain.

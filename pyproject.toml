@@ -27,6 +27,8 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT", "RUF", "S"]
 "tests/**" = ["S101"]
 # The Phase 0 script uses assert as its check, and runs LibreOffice from PATH.
 "scripts/**" = ["S101", "S603", "S607"]
+# It adds the source folder to the path before importing it.
+"evaluation/evaluate.py" = ["E402"]
 
 [tool.mypy]
 python_version = "3.12"

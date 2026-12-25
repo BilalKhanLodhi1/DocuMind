@@ -10,6 +10,7 @@ Tool: Claude Code (Claude Opus 5.6). Entries record what actually happened.
 | 25 Dec 2026 | Phase 3: summarizing, classifying, reading files and their tests | Unit tests with fakes; integration tests with both real models; reading real summaries | See mistakes 6 and 7 |
 | 25 Dec 2026 | Phase 4: page, GPU wrapper, README, Space deployment | Unit tests; page tests over HTTP; every tab used in Chrome with the real models | See mistakes 8 and 9 |
 | 25 Dec 2026 | Phase 5: Smart Split | Unit tests, including every mix of 2 to 4 pages; the real model in Chrome on an 11-page PDF | See mistakes 11 and 12 |
+| 25 Dec 2026 | Phase 6: evaluation program and all sample texts | Scoring rules tested before use; results saved unedited | See mistake 13 |
 
 ## AI mistakes
 1. It reported that the first image build had succeeded. The build had failed because the log
@@ -31,6 +32,8 @@ Tool: Claude Code (Claude Opus 5.6). Entries record what actually happened.
 11. Its coverage setting hid whole functions, so its earlier "100%" was not the full picture
     (bug 7).
 12. Its page text suggested using scans, which the app does not support.
+13. It claimed that every table without borders becomes plain text in PDF to Word, after one
+    example. The evaluation showed one that survived, so the wording was corrected.
 
 ## Student review
 To be completed by the student: which code was read, what was questioned and what was changed.
