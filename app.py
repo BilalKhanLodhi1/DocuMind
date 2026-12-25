@@ -40,7 +40,12 @@ def create_page() -> gr.Blocks:
     handlers = Handlers(
         SummarizationService(HuggingFaceSummarizer(), LangdetectDetector(), extractor),
         types,
-        ConversionService(LibreOfficeConverter(), Pdf2DocxConverter(), editor),
+        ConversionService(
+            LibreOfficeConverter("docx"),
+            LibreOfficeConverter("pptx"),
+            Pdf2DocxConverter(),
+            editor,
+        ),
         PdfTools(editor),
         SmartSplitService(types, extractor),
     )

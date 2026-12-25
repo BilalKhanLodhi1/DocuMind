@@ -11,11 +11,13 @@ from pathlib import Path
 import pytest
 
 docx = pytest.importorskip("docx")
+pptx = pytest.importorskip("pptx")
 pymupdf = pytest.importorskip("pymupdf")
 pytest.importorskip("pdf2docx")
 
 from docx.opc.constants import RELATIONSHIP_TYPE  # noqa: E402
 from docx.oxml import parse_xml  # noqa: E402
+from pptx.oxml.ns import qn  # noqa: E402
 
 from documind.adapters.libreoffice_converter import LibreOfficeConverter  # noqa: E402
 from documind.adapters.pdf2docx_converter import Pdf2DocxConverter  # noqa: E402
@@ -31,7 +33,9 @@ from documind.services.pdf_tools import PdfTools  # noqa: E402
 pytestmark = pytest.mark.integration
 
 tools = PdfTools(PypdfEditor())
-service = ConversionService(LibreOfficeConverter(), Pdf2DocxConverter(), PypdfEditor())
+service = ConversionService(
+    LibreOfficeConverter("docx"), LibreOfficeConverter("pptx"), Pdf2DocxConverter(), PypdfEditor()
+)
 
 
 def make_pdf(path: Path, *pages: str, password: str = "") -> Path:
@@ -132,7 +136,7 @@ def fake_program(folder: Path, script: str) -> LibreOfficeConverter:
     program = folder / "soffice"
     program.write_text(f"#!/bin/sh\n{script}\n")
     program.chmod(0o755)
-    return LibreOfficeConverter(str(program), timeout_seconds=1)
+    return LibreOfficeConverter("docx", str(program), timeout_seconds=1)
 
 
 def test_timeout_also_stops_child_processes(tmp_path: Path) -> None:
@@ -160,7 +164,9 @@ def test_missing_libreoffice_is_reported(tmp_path: Path) -> None:
     source = tmp_path / "in.docx"
     source.write_bytes(b"any")
     with pytest.raises(ConversionError, match="not available"):
-        LibreOfficeConverter(str(tmp_path / "missing")).convert(source, tmp_path / "out.pdf")
+        LibreOfficeConverter("docx", str(tmp_path / "missing")).convert(
+            source, tmp_path / "out.pdf"
+        )
 
 
 @pytest.fixture
@@ -250,3 +256,38 @@ def test_the_web_server_would_notice_libreoffice(
     command += ["--convert-to", "pdf", "--outdir", str(tmp_path), f"{url}/direct.docx"]
     subprocess.run(command, capture_output=True, timeout=60, check=False)  # noqa: S603
     assert "/direct.docx" in requests
+
+
+def test_powerpoint_becomes_one_page_per_slide(tmp_path: Path) -> None:
+    presentation = pptx.Presentation()
+    for title in ("First slide", "Second slide"):
+        slide = presentation.slides.add_slide(presentation.slide_layouts[5])
+        slide.shapes.title.text = title
+    source = tmp_path / "in.pptx"
+    presentation.save(source)
+    before = digest(source)
+    output = service.convert(source, tmp_path)
+    assert page_texts(output) == ["First slide", "Second slide"]
+    assert digest(source) == before
+
+
+def test_powerpoint_file_cannot_make_the_server_fetch_a_url(
+    tmp_path: Path, web_server: tuple[str, list[str]]
+) -> None:
+    url, requests = web_server
+    presentation = pptx.Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[5])
+    slide.shapes.title.text = "With a remote image"
+    image = tmp_path / "dot.png"
+    pixels = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 9, 9))
+    pixels.clear_with(90)
+    pixels.save(image)
+    blip = slide.shapes.add_picture(str(image), 0, 0)._element.find(".//" + qn("a:blip"))
+    del blip.attrib[qn("r:embed")]
+    link = slide.part.relate_to(f"{url}/image.png", RELATIONSHIP_TYPE.IMAGE, is_external=True)
+    blip.set(qn("r:link"), link)
+    source = tmp_path / "remote.pptx"
+    presentation.save(source)
+    output = service.convert(source, tmp_path)
+    assert "With a remote image" in page_texts(output)[0]
+    assert requests == []

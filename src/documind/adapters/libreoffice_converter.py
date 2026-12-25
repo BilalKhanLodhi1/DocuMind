@@ -1,4 +1,4 @@
-"""Converts DOCX to PDF with LibreOffice, running without a window."""
+"""Converts DOCX and PPTX to PDF with LibreOffice, running without a window."""
 
 import contextlib
 import os
@@ -7,6 +7,7 @@ import signal
 import subprocess  # nosec B404
 import tempfile
 from pathlib import Path
+from typing import Literal
 
 from documind.domain.errors import ConversionError
 
@@ -25,11 +26,19 @@ _PROFILE = """<?xml version="1.0" encoding="UTF-8"?>
 </oor:items>
 """
 
+_EXPORTS = {"docx": "pdf:writer_pdf_Export", "pptx": "pdf:impress_pdf_Export"}
+
 
 class LibreOfficeConverter:
-    """Implements ``DocumentConverter`` for DOCX to PDF."""
+    """Implements ``DocumentConverter`` for one kind of file to PDF."""
 
-    def __init__(self, program: str = "soffice", timeout_seconds: float = 60) -> None:
+    def __init__(
+        self,
+        source_type: Literal["docx", "pptx"],
+        program: str = "soffice",
+        timeout_seconds: float = 60,
+    ) -> None:
+        self._source_type = source_type
         self._program = program
         self._timeout = timeout_seconds
 
@@ -37,7 +46,7 @@ class LibreOfficeConverter:
         with tempfile.TemporaryDirectory(prefix="documind-") as folder:
             work = Path(folder)
             # A copy with a fixed name keeps the original safe from any change.
-            document = work / "document.docx"
+            document = work / f"document.{self._source_type}"
             shutil.copyfile(source, document)
             settings = work / "profile" / "user" / "registrymodifications.xcu"
             settings.parent.mkdir(parents=True)
@@ -48,7 +57,7 @@ class LibreOfficeConverter:
             # LibreOffice can exit with code 0 without converting anything.
             result = work / "document.pdf"
             if not result.is_file():
-                raise ConversionError("The Word file could not be converted to PDF.")
+                raise ConversionError("The file could not be converted to PDF.")
             shutil.move(result, output)
 
     def _run(self, work: Path, document: Path) -> None:
@@ -58,7 +67,7 @@ class LibreOfficeConverter:
             "--headless",
             "--norestore",
             "--convert-to",
-            "pdf:writer_pdf_Export",
+            _EXPORTS[self._source_type],
             "--outdir",
             str(work),
             str(document),
@@ -81,7 +90,7 @@ class LibreOfficeConverter:
         finally:
             _stop_group(process)
         if code != 0:
-            raise ConversionError("The Word file could not be converted to PDF.")
+            raise ConversionError("The file could not be converted to PDF.")
 
 
 def _stop_group(process: subprocess.Popen[bytes]) -> None:

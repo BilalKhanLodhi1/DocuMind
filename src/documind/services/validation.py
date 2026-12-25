@@ -18,7 +18,7 @@ from documind.ports import LanguageDetector
 
 _PDF_HEADER = b"%PDF-"
 _ZIP_HEADER = b"PK\x03\x04"
-# Used by old .doc files, and by Word files saved with a password.
+# Used by old .doc and .ppt files, and by newer ones saved with a password.
 _OLE_HEADER = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 
 
@@ -27,6 +27,14 @@ class FileType(Enum):
 
     PDF = "PDF"
     DOCX = "DOCX"
+    PPTX = "PPTX"
+
+
+# The part that every file of the type must contain.
+_OFFICE_PARTS = {
+    "word/document.xml": FileType.DOCX,
+    "ppt/presentation.xml": FileType.PPTX,
+}
 
 
 def validate_text(text: str, min_words: int = 1) -> None:
@@ -83,7 +91,7 @@ def validate_file(path: Path, *allowed: FileType) -> FileType:
 
     Requires: ``path`` is an existing file and at least one type is allowed.
     Ensures: the content starts like the returned type, which is one of ``allowed``.
-        A DOCX has no macros and is not a ZIP bomb. The file is not changed.
+        A DOCX or PPTX has no macros and is not a ZIP bomb. The file is not changed.
     Raises: ``EmptyInputError``, ``InputTooLongError``, ``UnsupportedFileError`` or
         ``CorruptDocumentError``.
     """
@@ -110,16 +118,14 @@ def _detect_type(path: Path) -> FileType | None:
         return FileType.PDF
     if header == _OLE_HEADER:
         raise UnsupportedFileError(
-            "Old .doc files and password-protected Word files are not supported. "
-            "Save the file as a .docx without a password."
+            "Old .doc and .ppt files and password-protected files are not supported. "
+            "Save the file as a .docx or .pptx without a password."
         )
-    if header.startswith(_ZIP_HEADER) and _is_safe_docx(path):
-        return FileType.DOCX
-    return None
+    return _detect_office_type(path) if header.startswith(_ZIP_HEADER) else None
 
 
-def _is_safe_docx(path: Path) -> bool:
-    """Return whether a ZIP is a Word document. Refuse macros and ZIP bombs."""
+def _detect_office_type(path: Path) -> FileType | None:
+    """Return the type of a Word or PowerPoint file. Refuse macros and ZIP bombs."""
     try:
         with zipfile.ZipFile(path) as archive:
             entries = archive.infolist()
@@ -127,10 +133,11 @@ def _is_safe_docx(path: Path) -> bool:
         raise CorruptDocumentError("The file is damaged and cannot be opened.") from error
 
     names = {entry.filename.lower() for entry in entries}
-    if "word/document.xml" not in names:
-        return False
+    found = [kind for part, kind in _OFFICE_PARTS.items() if part in names]
+    if len(found) != 1:
+        return None
     if any(name.endswith("vbaproject.bin") for name in names):
-        raise UnsupportedFileError("Word files with macros are not accepted.")
-    if sum(entry.file_size for entry in entries) > config.MAX_UNCOMPRESSED_DOCX_BYTES:
-        raise InputTooLongError("The Word file is too large once it is unpacked.")
-    return True
+        raise UnsupportedFileError("Files with macros are not accepted.")
+    if sum(entry.file_size for entry in entries) > config.MAX_UNCOMPRESSED_OFFICE_BYTES:
+        raise InputTooLongError("The file is too large once it is unpacked.")
+    return found[0]

@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 docx = pytest.importorskip("docx")
+pptx = pytest.importorskip("pptx")
 pymupdf = pytest.importorskip("pymupdf")
 pytest.importorskip("langdetect")
 
@@ -69,3 +70,44 @@ def test_damaged_word_file_is_reported(tmp_path: Path) -> None:
 )
 def test_detects_the_language(text: str, language: str) -> None:
     assert LangdetectDetector().detect(text) == language
+
+
+def make_slides(path: Path) -> Path:
+    presentation = pptx.Presentation()
+    first = presentation.slides.add_slide(presentation.slide_layouts[1])
+    first.shapes.title.text = "River report"
+    first.placeholders[1].text = "Water is cleaner\nFish returned."
+    first.notes_slide.notes_text_frame.text = "Thank the volunteers"
+    presentation.slides.add_slide(presentation.slide_layouts[6])
+    third = presentation.slides.add_slide(presentation.slide_layouts[6])
+    size = pptx.util.Inches(2)
+    table = third.shapes.add_table(1, 2, 0, 0, size, size).table
+    table.cell(0, 0).text, table.cell(0, 1).text = "Sites", "18"
+    group = third.shapes.add_group_shape()
+    group.shapes.add_textbox(0, 0, size, size).text_frame.text = "Inside a group"
+    presentation.save(path)
+    return path
+
+
+def test_reads_each_slide_with_notes_tables_and_groups(tmp_path: Path) -> None:
+    result = read_document(FileTextExtractor(), make_slides(tmp_path / "in.pptx"))
+    assert result.pages == (
+        "River report.\n\nWater is cleaner.\n\nFish returned.\n\nThank the volunteers.",
+        "",
+        "Sites\t18.\n\nInside a group.",
+    )
+
+
+def test_slides_without_text_are_explained(tmp_path: Path) -> None:
+    path = tmp_path / "empty.pptx"
+    pptx.Presentation().save(path)
+    with pytest.raises(NoExtractableTextError):
+        read_document(FileTextExtractor(), path)
+
+
+def test_damaged_powerpoint_file_is_reported(tmp_path: Path) -> None:
+    path = tmp_path / "bad.pptx"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("ppt/presentation.xml", "<broken")
+    with pytest.raises(CorruptDocumentError, match="PowerPoint"):
+        read_document(FileTextExtractor(), path)

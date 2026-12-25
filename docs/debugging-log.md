@@ -66,3 +66,11 @@
 - **Fix:** the pattern in `pyproject.toml` now matches only a line that is nothing but `...`.
   The count rose from 395 to 476 statements, and coverage was still 100%.
 - **Check:** compare the statement count with the file when a number does not change as expected.
+
+## Bug 8: a hidden number could block every summary (25 Dec 2026)
+- **Symptom:** found before release. After typing 50 characters and switching to "Short", the
+  summary would still have been refused, because of a box that was no longer visible.
+- **Cause:** Gradio checks a number box's minimum and maximum even while the box is hidden.
+- **Fix:** the box has no limits of its own. The service checks the number only when it is used, and
+  its message is clearer.
+- **Regression test:** `test_an_unusable_number_matters_only_when_it_is_chosen`.

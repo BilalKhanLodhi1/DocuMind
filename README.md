@@ -22,9 +22,9 @@ One app for common document jobs, with AI that reads the document.
 
 | Tool | What it does |
 |---|---|
-| Summarize | Shortens text, a PDF or a Word file, and lists numbers that are not in the source |
+| Summarize | Shortens text, a PDF, a Word file or a PowerPoint file to the length you choose, even in characters, and lists numbers that are not in the source |
 | Classify | Recognises assignments, research papers, reports, resumes, invoices, legal documents and letters |
-| Convert | Word to PDF, and PDF to Word |
+| Convert | Word or PowerPoint to PDF, and PDF to Word |
 | Merge and split | Joins PDFs in your order, or splits one by ranges such as `1-3,5,8-10` |
 | Smart Split | Finds the separate documents inside a combined PDF, lets you correct the result, then splits |
 
@@ -53,7 +53,11 @@ downloads two AI models (1.6 GB). After that it works without the internet. Pres
 ## Limits
 
 - English only. Files up to 20 MB and 100 pages; text up to 50,000 characters.
-- Scanned documents, password-protected files, macros and old `.doc` files are not supported.
+- Scanned documents, password-protected files, macros and old `.doc` and `.ppt` files are not
+  supported.
+- A length in characters is a maximum. Summaries use whole sentences, so they are usually a little
+  shorter, and clearly shorter below about 200 characters.
+- PowerPoint summaries include the speaker notes, but not text in charts or pictures.
 - Summaries can miss the main point or contain mistakes. Always check important facts.
 - Smart Split cannot separate two documents of the same type in a row.
 - PDF to Word loses heading and list styles, and can turn tables without borders into plain text.
@@ -78,5 +82,5 @@ and `ui` (the page). `app.py` connects them.
 
 ## Credits
 
-Built with Gradio, Transformers, PyTorch, pypdf, python-docx, langdetect and LibreOffice.
+Built with Gradio, Transformers, PyTorch, pypdf, python-docx, python-pptx, langdetect and LibreOffice.
 pdf2docx uses PyMuPDF, which is licensed under the AGPL or a commercial licence.

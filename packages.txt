@@ -1,4 +1,5 @@
 libreoffice-writer-nogui
+libreoffice-impress-nogui
 fonts-liberation
 fonts-dejavu-core
 fonts-crosextra-carlito

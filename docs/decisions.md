@@ -106,3 +106,20 @@ Each entry gives the options, the choice, the reason and the trade-off.
   0.41. Limits from 0.50 to 0.70 gave the same result, and 0.80 hid one right answer.
 - **Trade-off:** 21 samples are too few to prove a best value. In an earlier trial a correct resume
   scored 0.46, so some right answers will be shown as uncertain.
+
+## 16. A length in characters is a maximum (25 Dec 2026)
+- **Request:** the user decides how many characters a summary has, and PowerPoint files are accepted.
+- **Options:** cut the text at exactly that character; add a shortened sentence to fill the space;
+  keep whole sentences and come as close as possible.
+- **Choice:** whole sentences, never more than the number. The page shows both counts.
+- **Reason:** an exact cut usually stops inside a word and can change the meaning.
+- **Measured:** with three articles, 83 to 98 percent of the number was used at 200 and 400
+  characters, and 68 to 83 percent at 100, where only one sentence fits.
+- **Tried and removed:** a second, longer draft when the first was too short. It needs
+  twice as many model runs and chose less important sentences.
+- **Trade-off:** the number is not hit exactly.
+
+## 17. PowerPoint text gets full stops (25 Dec 2026)
+- **Choice:** each line of a slide ends with a full stop if it has none. Speaker notes are included.
+- **Reason:** bullet points rarely have one, and the model would read them as one long sentence.
+- **Trade-off:** slides hold keywords, so their summaries read less smoothly than those of articles.

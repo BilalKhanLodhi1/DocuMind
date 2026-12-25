@@ -19,6 +19,20 @@ class SummaryLength(Enum):
 
 
 @dataclass(frozen=True, slots=True)
+class CharacterLimit:
+    """The most characters a summary may have, counting spaces.
+
+    Invariant: at least 1.
+    """
+
+    characters: int
+
+    def __post_init__(self) -> None:
+        if self.characters < 1:
+            raise ValueError("a character limit must be at least 1")
+
+
+@dataclass(frozen=True, slots=True)
 class PageRange:
     """Pages ``start`` to ``end``, counted from 1, both included.
 

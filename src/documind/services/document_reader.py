@@ -11,7 +11,7 @@ from documind.services.validation import FileType, validate_file, validate_page_
 def read_document(
     extractor: TextExtractor,
     path: Path,
-    allowed: tuple[FileType, ...] = (FileType.PDF, FileType.DOCX),
+    allowed: tuple[FileType, ...] = (FileType.PDF, FileType.DOCX, FileType.PPTX),
 ) -> Document:
     """Return the text of a document of an allowed type.
 

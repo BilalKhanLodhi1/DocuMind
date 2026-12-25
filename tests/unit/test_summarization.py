@@ -10,7 +10,7 @@ from documind.domain.errors import (
     ModelError,
     UnsupportedLanguageError,
 )
-from documind.domain.models import SummaryLength
+from documind.domain.models import CharacterLimit, SummaryLength
 from documind.services.summarization import SummarizationService
 from tests.fakes import FakeLanguageDetector, FakeSummarizer, FakeTextExtractor
 
@@ -25,7 +25,9 @@ def service(
 
 def sentences(words: int) -> str:
     """Return ten-word sentences in which every word is different."""
-    return " ".join(f"w{n}." if n % 10 == 9 else f"w{n}" for n in range(words))
+    return " ".join(
+        f"W{n}" if n % 10 == 0 else f"w{n}." if n % 10 == 9 else f"w{n}" for n in range(words)
+    )
 
 
 def test_short_text_is_summarized_once() -> None:
@@ -126,3 +128,41 @@ def test_a_file_is_summarized_across_pages(tmp_path: Path) -> None:
     assert result.source_words == 60
     assert "first" in model.inputs[0]
     assert "third" in model.inputs[0]
+
+
+@pytest.mark.parametrize("words", [150, 850, 2500, 6000])
+@pytest.mark.parametrize("limit", [100, 400, 1000, 5000])
+def test_a_character_limit_is_respected(words: int, limit: int) -> None:
+    text = sentences(words)
+    limit = min(limit, len(text) * config.MAX_SUMMARY_PERCENT // 100)
+    model = FakeSummarizer()
+    result = service(model).summarize(text, CharacterLimit(limit))
+    assert limit * 0.6 <= len(result.text) <= limit
+    assert result.text.endswith(".")
+    assert all(0 < low < high for low, high in model.limits)
+    assert all(model.count_tokens(part) <= config.SUMMARY_CHUNK_TOKENS for part in model.inputs)
+
+
+def test_a_long_summary_covers_the_whole_text() -> None:
+    model = FakeSummarizer()
+    service(model).summarize(sentences(800), CharacterLimit(2000))
+    assert len(model.inputs) > 2
+    assert " ".join(model.inputs) == sentences(800)
+
+
+@pytest.mark.parametrize(
+    ("characters", "error", "message"),
+    [
+        (99, InputTooShortError, "at least 100"),
+        (5001, InputTooLongError, "at most 5,000"),
+        (400, InputTooLongError, "at most 239"),
+    ],
+    ids=["too small", "too large", "longer than the text allows"],
+)
+def test_unusable_character_limits_are_explained(
+    characters: int, error: type[Exception], message: str
+) -> None:
+    model = FakeSummarizer()
+    with pytest.raises(error, match=message):
+        service(model).summarize(SHORT_TEXT, CharacterLimit(characters))
+    assert model.inputs == []
