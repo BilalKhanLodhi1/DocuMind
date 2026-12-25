@@ -139,6 +139,7 @@ documind/
 │   │   └── language_detector.py
 │   └── ui/
 │       ├── layout.py
+│       ├── theme.py              # colours, with style.css and logo.svg
 │       ├── work_folder.py         # temporary folder per request
 │       └── handlers.py        # maps errors to friendly messages
 ├── tests/

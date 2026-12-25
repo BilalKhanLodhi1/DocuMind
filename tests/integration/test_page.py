@@ -23,6 +23,7 @@ from documind.services.smart_split import SmartSplitService  # noqa: E402
 from documind.services.summarization import SummarizationService  # noqa: E402
 from documind.ui.handlers import Handlers  # noqa: E402
 from documind.ui.layout import build_page  # noqa: E402
+from documind.ui.theme import APPEARANCE  # noqa: E402
 from tests.fakes import FakeClassifier, FakeLanguageDetector, FakeSummarizer  # noqa: E402
 
 pytestmark = pytest.mark.integration
@@ -50,7 +51,7 @@ def client(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Client]:
     )
     page = build_page(handlers, hosted=True)
     _, url, _ = page.launch(
-        prevent_thread_lock=True, quiet=True, ssr_mode=False, server_name="127.0.0.1"
+        prevent_thread_lock=True, quiet=True, ssr_mode=False, server_name="127.0.0.1", **APPEARANCE
     )
     downloads = tmp_path_factory.mktemp("downloads")
     yield Client(url, verbose=False, download_files=str(downloads))

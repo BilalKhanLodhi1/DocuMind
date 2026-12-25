@@ -30,6 +30,7 @@ from documind.services.smart_split import SmartSplitService
 from documind.services.summarization import SummarizationService
 from documind.ui.handlers import Handlers
 from documind.ui.layout import build_page
+from documind.ui.theme import APPEARANCE
 
 
 def create_page() -> gr.Blocks:
@@ -63,5 +64,5 @@ if __name__ == "__main__":
         ssr_mode=False,
         max_file_size=config.MAX_FILE_BYTES,
         footer_links=[],
-        theme=gr.themes.Default(primary_hue="blue", font=["system-ui", "sans-serif"]),
+        **APPEARANCE,
     )

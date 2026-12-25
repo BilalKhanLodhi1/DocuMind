@@ -113,8 +113,8 @@ Each entry gives the options, the choice, the reason and the trade-off.
   keep whole sentences and come as close as possible.
 - **Choice:** whole sentences, never more than the number. The page shows both counts.
 - **Reason:** an exact cut usually stops inside a word and can change the meaning.
-- **Measured:** with three articles, 83 to 98 percent of the number was used at 200 and 400
-  characters, and 68 to 83 percent at 100, where only one sentence fits.
+- **Measured:** with ten articles, an average of 84 percent of the number was used at 100
+  characters, 89 percent at 200 and 96 percent at 400.
 - **Tried and removed:** a second, longer draft when the first was too short. It needs
   twice as many model runs and chose less important sentences.
 - **Trade-off:** the number is not hit exactly.
@@ -123,3 +123,14 @@ Each entry gives the options, the choice, the reason and the trade-off.
 - **Choice:** each line of a slide ends with a full stop if it has none. Speaker notes are included.
 - **Reason:** bullet points rarely have one, and the model would read them as one long sentence.
 - **Trade-off:** slides hold keywords, so their summaries read less smoothly than those of articles.
+
+## 18. A designed page instead of Gradio's default look (25 Dec 2026)
+- **Request:** a professional, corporate front end.
+- **Options:** Gradio's built-in themes; a separate web front end (such as React); a theme and style
+  sheet on top of Gradio.
+- **Choice:** a theme and one style sheet, with a header, one card for input and one for results, and
+  light and dark colours that follow the computer's setting.
+- **Reason:** a separate front end would be a second application to test and host. Only the `ui`
+  layer changed. Nothing is loaded from the web, so the page still works offline.
+- **Trade-off:** some rules depend on Gradio's page structure. Its version is pinned, and the page
+  must be looked at again after an upgrade.

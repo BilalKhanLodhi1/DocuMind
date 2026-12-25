@@ -13,6 +13,7 @@ Tool: Claude Code (Claude Opus 5.6). Entries record what actually happened.
 | 25 Dec 2026 | Phase 6: evaluation program and all sample texts | Scoring rules tested before use; results saved unedited | See mistake 13 |
 | 25 Dec 2026 | Phase 6: first draft of the report and slides | Figures taken from `evaluation/results`; references opened at their source; every page viewed | Student review is still to be done |
 | 25 Dec 2026 | PowerPoint files and a summary length in characters, requested by the student | Unit tests with every limit from 1 to 699; real files, models and Chrome | See mistake 14 |
+| 25 Dec 2026 | New page design, requested by the student | Every tool used in Chrome, in light and dark, and the layout at phone size | An unreadable warning in dark mode was found in a screenshot and fixed |
 
 ## AI mistakes
 1. It reported that the first image build had succeeded. The build had failed because the log
