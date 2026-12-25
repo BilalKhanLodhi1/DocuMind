@@ -8,8 +8,8 @@ import traceback
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from documind.domain.errors import DocuMindError, EmptyInputError
-from documind.domain.models import SummaryLength
+from documind.domain.errors import DocuMindError, EmptyInputError, ValidationError
+from documind.domain.models import CharacterLimit, SummaryLength
 from documind.services.classification import ClassificationService
 from documind.services.conversion import ConversionService
 from documind.services.pdf_tools import PdfTools
@@ -18,6 +18,8 @@ from documind.services.summarization import SummarizationService
 from documind.ui.work_folder import work_folder
 
 logger = logging.getLogger(__name__)
+
+CHARACTERS = "characters"  # The length choice that uses a number of characters.
 
 
 class Handlers:
@@ -37,9 +39,14 @@ class Handlers:
         self._pdf_tools = pdf_tools
         self._smart_split = smart_split
 
-    def summarize(self, text: str, file: str | None, length: str) -> tuple[str, str]:
-        """Return the summary and a line about it. A file is used instead of the text."""
-        choice = SummaryLength(length)
+    def summarize(
+        self, text: str, file: str | None, length: str, characters: float | None
+    ) -> tuple[str, str]:
+        """Return the summary and a line about it. A file is used instead of the text.
+
+        ``characters`` matters only when ``length`` is ``CHARACTERS``.
+        """
+        choice = _character_limit(characters) if length == CHARACTERS else SummaryLength(length)
         if file:
             result = self._summaries.summarize_file(Path(file), choice)
         else:
@@ -48,6 +55,10 @@ class Handlers:
         details = (
             f"**{result.source_words:,} words → {result.summary_words:,}** ({change}% shorter)"
         )
+        size = f"{len(result.text):,}"
+        if isinstance(choice, CharacterLimit):
+            size += f" of {choice.characters:,}"
+        details += f"\n\n{size} characters, counting spaces"
         if result.unsupported_numbers:
             numbers = ", ".join(result.unsupported_numbers)
             details += f"\n\n⚠️ **Check these numbers.** They are not in the source: {numbers}"
@@ -106,6 +117,12 @@ def friendly_message(error: Exception) -> str:
     frames = "".join(traceback.format_tb(error.__traceback__))
     logger.error("Unexpected %s\n%s", type(error).__name__, frames)
     return "Something went wrong. Please try again, or try a different file."
+
+
+def _character_limit(characters: float | None) -> CharacterLimit:
+    if characters is None or characters < 1 or characters != int(characters):
+        raise ValidationError("Enter the number of characters as a whole number, such as 500.")
+    return CharacterLimit(int(characters))
 
 
 def _required(file: str | None) -> Path:

@@ -7,4 +7,5 @@ gradio==6.34.0
 pypdf==7.4.2
 pdf2docx==0.5.13
 python-docx==1.2.0
+python-pptx==1.0.2
 langdetect==1.0.9

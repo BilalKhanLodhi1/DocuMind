@@ -1,4 +1,6 @@
 .DS_Store
+# Word and PowerPoint create these while a file is open.
+~$*
 .env
 .venv/
 __pycache__/

@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from documind.domain.errors import EmptyInputError, InputTooShortError
+from documind.domain.errors import EmptyInputError, InputTooShortError, ValidationError
 from documind.services.classification import ClassificationService
 from documind.services.conversion import ConversionService
 from documind.services.pdf_tools import PdfTools
 from documind.services.smart_split import SmartSplitService
 from documind.services.summarization import SummarizationService
-from documind.ui.handlers import Handlers, friendly_message
+from documind.ui.handlers import CHARACTERS, Handlers, friendly_message
 from documind.ui.work_folder import work_folder
 from tests.fakes import (
     FakeClassifier,
@@ -36,7 +36,9 @@ def make_handlers(
     return Handlers(
         SummarizationService(FakeSummarizer(reply), FakeLanguageDetector(), extractor),
         types,
-        ConversionService(FakeConverter(PDF), FakeConverter(fails=True), editor),
+        ConversionService(
+            FakeConverter(PDF), FakeConverter(PDF), FakeConverter(fails=True), editor
+        ),
         PdfTools(editor),
         SmartSplitService(types, extractor),
     )
@@ -50,19 +52,19 @@ def pdf(tmp_path: Path) -> str:
 
 
 def test_summary_shows_the_reduction() -> None:
-    text, details = make_handlers("Two words.").summarize("word " * 100, None, "short")
+    text, details = make_handlers("Two words.").summarize("word " * 100, None, "short", None)
     assert text == "Two words."
-    assert details == "**100 words → 2** (98% shorter)"
+    assert details == "**100 words → 2** (98% shorter)\n\n10 characters, counting spaces"
 
 
 def test_summary_warns_about_unknown_numbers() -> None:
-    _, details = make_handlers("It cost 99.").summarize("word " * 100, None, "short")
+    _, details = make_handlers("It cost 99.").summarize("word " * 100, None, "short", None)
     assert "Check these numbers" in details
     assert details.endswith("99")
 
 
 def test_a_file_is_used_instead_of_the_text(pdf: str) -> None:
-    _, details = make_handlers().summarize("too short", pdf, "short")
+    _, details = make_handlers().summarize("too short", pdf, "short", None)
     assert "100 words" in details
     assert "Invoice" in make_handlers().classify("a letter", pdf)[0]
 
@@ -145,3 +147,15 @@ def test_work_folder_is_deleted_at_once_after_an_error() -> None:
     with pytest.raises(RuntimeError), work_folder() as folder:
         raise RuntimeError
     assert not folder.exists()
+
+
+def test_summary_of_a_chosen_number_of_characters() -> None:
+    text, details = make_handlers("Two words.").summarize("word " * 100, None, CHARACTERS, 150)
+    assert text == "Two words."
+    assert details.endswith("10 of 150 characters, counting spaces")
+
+
+@pytest.mark.parametrize("characters", [None, 0, -5, 150.5])
+def test_the_number_of_characters_must_be_a_whole_number(characters: float | None) -> None:
+    with pytest.raises(ValidationError, match="whole number"):
+        make_handlers().summarize("word " * 100, None, CHARACTERS, characters)

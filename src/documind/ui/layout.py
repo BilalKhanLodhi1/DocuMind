@@ -7,7 +7,7 @@ import gradio as gr
 
 from documind import config
 from documind.domain.models import SummaryLength
-from documind.ui.handlers import Handlers, friendly_message
+from documind.ui.handlers import CHARACTERS, Handlers, friendly_message
 
 _FILE_LIMIT = f"{config.MAX_FILE_BYTES // (1024 * 1024)} MB and {config.MAX_PAGES} pages"
 _INTRO = "# DocuMind\nSummarize, recognise, convert, merge and split documents. English only."
@@ -45,23 +45,48 @@ def build_page(handlers: Handlers, hosted: bool) -> gr.Blocks:
 def _summarize_tab(handlers: Handlers) -> None:
     gr.Markdown(
         f"Paste {config.MIN_SUMMARY_WORDS} words to {config.MAX_TEXT_CHARACTERS:,} characters, "
-        f"or add a PDF or Word file (up to {_FILE_LIMIT}). Long texts can take a few minutes."
+        f"or add a PDF, Word or PowerPoint file (up to {_FILE_LIMIT}). Speaker notes are "
+        "included. Long texts can take a few minutes."
     )
     with gr.Row():
         with gr.Column():
             text, file = _text_or_file()
             length = gr.Radio(
-                [(choice.value.capitalize(), choice.value) for choice in SummaryLength],
+                [(choice.value.capitalize(), choice.value) for choice in SummaryLength]
+                + [("Number of characters", CHARACTERS)],
                 value=SummaryLength.MEDIUM.value,
                 label="Length",
+            )
+            # No minimum or maximum here: Gradio would check them even while this is hidden.
+            characters = gr.Number(
+                value=500,
+                precision=0,
+                label="Characters, counting spaces",
+                info=(
+                    f"From {config.MIN_SUMMARY_CHARACTERS} to {config.MAX_SUMMARY_CHARACTERS:,}. "
+                    "This is a maximum. Most summaries have slightly fewer, in whole sentences."
+                ),
+                visible=False,
             )
             button = gr.Button("Summarize", variant="primary")
         with gr.Column():
             summary = gr.Textbox(label="Summary", lines=10, buttons=["copy"])
             details = gr.Markdown()
             gr.Markdown(_AI_NOTE)
+    length.change(
+        lambda choice: gr.Number(visible=choice == CHARACTERS),
+        inputs=length,
+        outputs=characters,
+        queue=False,
+        api_visibility="private",
+    )
     _on_click(
-        button, handlers.summarize, [text, file, length], [summary, details], _AI_QUEUE, "summarize"
+        button,
+        handlers.summarize,
+        [text, file, length, characters],
+        [summary, details],
+        _AI_QUEUE,
+        "summarize",
     )
 
 
@@ -83,12 +108,15 @@ def _classify_tab(handlers: Handlers) -> None:
 
 def _convert_tab(handlers: Handlers) -> None:
     gr.Markdown(
-        f"Word becomes PDF, and PDF becomes Word (up to {_FILE_LIMIT}). PDF to Word keeps the "
-        "words, but heading and list styles are lost, and tables without borders can become text."
+        f"Word and PowerPoint become PDF, and PDF becomes Word (up to {_FILE_LIMIT}). PDF to "
+        "Word keeps the words, but heading and list styles are lost, and tables without borders "
+        "can become text."
     )
     with gr.Row():
         with gr.Column():
-            file = gr.File(label="Word or PDF file", file_types=[".docx", ".pdf"])
+            file = gr.File(
+                label="Word, PowerPoint or PDF file", file_types=[".docx", ".pptx", ".pdf"]
+            )
             button = gr.Button("Convert", variant="primary")
         result = gr.File(label="Converted file", interactive=False)
     _on_click(button, handlers.convert, [file], [result], _FILE_QUEUE, "convert")
@@ -164,7 +192,9 @@ def _smart_split_tab(handlers: Handlers) -> None:
 
 def _text_or_file() -> tuple[gr.Textbox, gr.File]:
     text = gr.Textbox(label="Text", lines=8, max_lines=16)
-    file = gr.File(label="Or a file (used instead of the text)", file_types=[".pdf", ".docx"])
+    file = gr.File(
+        label="Or a file (used instead of the text)", file_types=[".pdf", ".docx", ".pptx"]
+    )
     return text, file
 
 

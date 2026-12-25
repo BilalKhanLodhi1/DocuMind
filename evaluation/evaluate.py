@@ -169,7 +169,12 @@ def split() -> dict[str, Any]:
 
 def convert() -> dict[str, Any]:
     """Convert Word to PDF and back, and compare what is left."""
-    service = ConversionService(LibreOfficeConverter(), Pdf2DocxConverter(), PypdfEditor())
+    service = ConversionService(
+        LibreOfficeConverter("docx"),
+        LibreOfficeConverter("pptx"),
+        Pdf2DocxConverter(),
+        PypdfEditor(),
+    )
     rows = []
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)

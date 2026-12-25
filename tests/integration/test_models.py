@@ -8,7 +8,7 @@ from documind import config
 from documind.adapters.hf_models import HuggingFaceClassifier, HuggingFaceSummarizer
 from documind.adapters.language_detector import LangdetectDetector
 from documind.domain.errors import ModelError
-from documind.domain.models import Document, SummaryLength
+from documind.domain.models import CharacterLimit, Document, SummaryLength
 from documind.services.classification import ClassificationService
 from documind.services.smart_split import SmartSplitService
 from documind.services.summarization import SummarizationService
@@ -55,6 +55,21 @@ def test_summary_is_shorter_and_grows_with_the_choice(summaries: SummarizationSe
         assert result.text.endswith((".", "!", "?"))
         words.append(result.summary_words)
     assert words[0] < words[1] < words[2] < len(TREES.split())
+
+
+@pytest.mark.parametrize(
+    # With room for only one or two sentences, there may be none that fills the rest.
+    ("limit", "expected"),
+    [(150, 50), (300, 210), (500, 400)],
+)
+def test_summary_comes_close_to_a_character_limit(
+    summaries: SummarizationService, limit: int, expected: int
+) -> None:
+    result = summaries.summarize(TREES, CharacterLimit(limit))
+    print(f"\n{len(result.text)} of {limit}: {result.text}")
+    assert expected <= len(result.text) <= limit
+    assert result.text.endswith((".", "!", "?"))
+    assert result.unsupported_numbers == ()
 
 
 def test_long_text_uses_several_chunks(summaries: SummarizationService) -> None:

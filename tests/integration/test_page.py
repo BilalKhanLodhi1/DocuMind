@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("gradio")
+pptx = pytest.importorskip("pptx")
 pymupdf = pytest.importorskip("pymupdf")
 
 from gradio_client import Client, handle_file  # noqa: E402
@@ -41,7 +42,9 @@ def client(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Client]:
     handlers = Handlers(
         SummarizationService(FakeSummarizer("A summary."), BrokenDetector(), extractor),
         types,
-        ConversionService(LibreOfficeConverter(), Pdf2DocxConverter(), editor),
+        ConversionService(
+            LibreOfficeConverter("docx"), LibreOfficeConverter("pptx"), Pdf2DocxConverter(), editor
+        ),
         PdfTools(editor),
         SmartSplitService(types, extractor),
     )
@@ -70,7 +73,7 @@ def page_count(path: str) -> int:
 
 
 def test_summarize_and_classify(client: Client) -> None:
-    text, details = client.predict("word " * 60, None, "short", api_name="/summarize")
+    text, details = client.predict("word " * 60, None, "short", 500, api_name="/summarize")
     assert text == "A summary."
     assert "60 words" in details
     headline, scores = client.predict("An invoice.", None, api_name="/classify")
@@ -84,6 +87,26 @@ def test_files_can_be_uploaded_and_downloaded(client: Client, pdf: Path) -> None
     parts = client.predict(file, "2-3,1", api_name="/split")
     assert [page_count(part) for part in parts] == [2, 1]
     assert client.predict(file, api_name="/convert").endswith("converted.docx")
+
+
+def test_slides_and_a_character_limit(client: Client, tmp_path: Path) -> None:
+    path = tmp_path / "in.pptx"
+    presentation = pptx.Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[1])
+    slide.placeholders[1].text = "word " * 60
+    presentation.save(path)
+    file = handle_file(str(path))
+    text, details = client.predict("", file, "characters", 120, api_name="/summarize")
+    assert text == "A summary."
+    assert "10 of 120 characters" in details
+    assert client.predict(file, api_name="/convert").endswith("converted.pdf")
+
+
+def test_an_unusable_number_matters_only_when_it_is_chosen(client: Client) -> None:
+    text = "word " * 60
+    with pytest.raises(AppError, match="at least 100 characters"):
+        client.predict(text, None, "characters", 50, api_name="/summarize")
+    assert client.predict(text, None, "short", 50, api_name="/summarize")[0] == "A summary."
 
 
 def test_smart_split_suggests_then_splits(client: Client, tmp_path: Path) -> None:
@@ -102,11 +125,11 @@ def test_smart_split_suggests_then_splits(client: Client, tmp_path: Path) -> Non
 
 def test_errors_are_friendly(client: Client, pdf: Path) -> None:
     with pytest.raises(AppError, match="3 words"):
-        client.predict("only three words", None, "short", api_name="/summarize")
+        client.predict("only three words", None, "short", 500, api_name="/summarize")
     with pytest.raises(AppError, match="last page is 3"):
         client.predict(handle_file(str(pdf)), "9", api_name="/split")
     with pytest.raises(AppError, match="Something went wrong") as caught:
-        client.predict("crash " * 60, None, "short", api_name="/summarize")
+        client.predict("crash " * 60, None, "short", 500, api_name="/summarize")
     assert "secret" not in str(caught.value)
 
 

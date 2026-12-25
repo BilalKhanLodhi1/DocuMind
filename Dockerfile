@@ -1,10 +1,10 @@
 FROM python:3.12-slim
 
-# LibreOffice converts DOCX to PDF. Carlito and Caladea match the widths of
+# LibreOffice converts DOCX and PPTX to PDF. Carlito and Caladea match the widths of
 # Calibri and Cambria, so Word documents keep their layout.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        libreoffice-writer-nogui \
+        libreoffice-writer-nogui libreoffice-impress-nogui \
         fonts-liberation fonts-dejavu-core fonts-crosextra-carlito fonts-crosextra-caladea \
     && rm -rf /var/lib/apt/lists/*
 

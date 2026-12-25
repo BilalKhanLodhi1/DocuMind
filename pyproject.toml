@@ -39,5 +39,5 @@ files = ["src", "tests"]
 
 # These libraries are installed only in the app image, or have no type information.
 [[tool.mypy.overrides]]
-module = ["docx.*", "gradio.*", "gradio_client.*", "huggingface_hub.*", "langdetect.*", "pdf2docx.*", "pymupdf.*", "pypdf.*", "spaces.*", "torch.*", "transformers.*"]
+module = ["docx.*", "gradio.*", "gradio_client.*", "huggingface_hub.*", "langdetect.*", "pdf2docx.*", "pptx.*", "pymupdf.*", "pypdf.*", "spaces.*", "torch.*", "transformers.*"]
 ignore_missing_imports = true
