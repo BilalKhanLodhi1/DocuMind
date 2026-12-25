@@ -1,10 +1,11 @@
-# Runtime dependencies. torch comes from the CPU-only index (no CUDA packages).
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.13.0+cpu
+# Runtime dependencies, used by both Docker and the Hugging Face Space.
+# The Dockerfile installs the smaller CPU build of this torch version first.
+torch==2.13.0
 transformers==5.27.1
 sentencepiece==0.2.3
 gradio==6.34.0
 pypdf==7.4.2
 pdf2docx==0.5.13
 python-docx==1.2.0
+python-pptx==1.0.2
 langdetect==1.0.9

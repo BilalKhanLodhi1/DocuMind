@@ -120,7 +120,7 @@ def test_zip_bomb_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         archive.writestr("word/document.xml", "0" * 100_000)
     assert path.stat().st_size < 1_000
     validate_file(path, FileType.DOCX)
-    monkeypatch.setattr(config, "MAX_UNCOMPRESSED_DOCX_BYTES", 99_999)
+    monkeypatch.setattr(config, "MAX_UNCOMPRESSED_OFFICE_BYTES", 99_999)
     with pytest.raises(InputTooLongError, match="unpacked"):
         validate_file(path, FileType.DOCX)
 
@@ -148,3 +148,22 @@ def test_file_size_limits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
 def test_caller_must_name_an_allowed_type(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="at least one"):
         validate_file(make_file(tmp_path, b"%PDF-1.7"))
+
+
+def test_recognises_powerpoint(tmp_path: Path) -> None:
+    path = make_zip(tmp_path, "[Content_Types].xml", "ppt/presentation.xml")
+    assert validate_file(path, FileType.PDF, FileType.PPTX) is FileType.PPTX
+    with pytest.raises(UnsupportedFileError, match="not a valid DOCX"):
+        validate_file(path, FileType.DOCX)
+
+
+def test_powerpoint_macros_are_rejected(tmp_path: Path) -> None:
+    path = make_zip(tmp_path, "ppt/presentation.xml", "ppt/vbaProject.bin")
+    with pytest.raises(UnsupportedFileError, match="macros"):
+        validate_file(path, FileType.PPTX)
+
+
+def test_a_file_that_claims_two_types_is_rejected(tmp_path: Path) -> None:
+    path = make_zip(tmp_path, "word/document.xml", "ppt/presentation.xml")
+    with pytest.raises(UnsupportedFileError, match="not a valid"):
+        validate_file(path, FileType.DOCX, FileType.PPTX)

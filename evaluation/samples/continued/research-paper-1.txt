@@ -1,0 +1,4 @@
+3. Results. Table 2 reports the regression coefficients. Tree density was a significant
+predictor of noise (beta = -0.31, p = 0.02) after controlling for traffic volume. The effect
+was not significant on streets wider than 20 metres. 4. Limitations. Measurements were taken
+only in summer. References [1] to [14].

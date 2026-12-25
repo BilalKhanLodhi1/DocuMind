@@ -1,0 +1,4 @@
+Kenji Watanabe. Recent graduate looking for a junior data analyst role.
+Projects: built a dashboard of bicycle traffic using public data; analysed survey answers from
+400 students. Part-time work: cashier, Corner Market, two years. Education: BSc Statistics,
+grade 3.7 of 4. Tools: Excel, SQL, Python, Tableau.

@@ -1,0 +1,96 @@
+{
+  "average seconds": 2.9,
+  "average shorter by": 0.58,
+  "rows": [
+    {
+      "sample": "01-library",
+      "source words": 106,
+      "summary words": 49,
+      "shorter by": 0.54,
+      "seconds": 3.2,
+      "unsupported numbers": [],
+      "summary": "The building now has 40 study rooms, a children's area and a repair workshop. During the closure, staff ran a mobile library that visited 25 neighbourhoods each week. The director said that visits had fallen before the project because the old building had few power sockets and poor heating."
+    },
+    {
+      "sample": "02-trees",
+      "source words": 120,
+      "summary words": 57,
+      "shorter by": 0.53,
+      "seconds": 3.4,
+      "unsupported numbers": [],
+      "summary": "Streets with mature trees were on average 2.8 degrees cooler in summer than streets without them. Shade lowered the use of air conditioning and residents reported walking more often. Large trees held back up to 40 percent of the rain that fell on them during light storms. Poorer neighbourhoods had half as many trees as wealthy ones."
+    },
+    {
+      "sample": "03-ferry",
+      "source words": 107,
+      "summary words": 48,
+      "shorter by": 0.55,
+      "seconds": 3.0,
+      "unsupported numbers": [],
+      "summary": "Island's only ferry will stop running for six weeks from 1 February while its engine is replaced. Operators say the 31-year-old engine has broken down nine times in the past year. A smaller passenger boat will make four trips a day, but it cannot carry cars or trucks."
+    },
+    {
+      "sample": "04-school",
+      "source words": 107,
+      "summary words": 46,
+      "shorter by": 0.57,
+      "seconds": 2.6,
+      "unsupported numbers": [],
+      "summary": "Late arrivals fell by 38 per cent and pupils were more alert in the morning. Parents complained that the new timetable made it harder to get to work on time. Head teacher wants to continue the trial for a second year before making the change permanent."
+    },
+    {
+      "sample": "05-bees",
+      "source words": 116,
+      "summary words": 43,
+      "shorter by": 0.63,
+      "seconds": 2.5,
+      "unsupported numbers": [],
+      "summary": "A few bees were trained to use one colour and were then placed in new colonies. Most of the untrained bees copied the colour used by the trained bee. In colonies without a trained bee, only a few insects ever opened the box."
+    },
+    {
+      "sample": "06-bread",
+      "source words": 111,
+      "summary words": 52,
+      "shorter by": 0.53,
+      "seconds": 2.9,
+      "unsupported numbers": [],
+      "summary": "The owner used to throw away about 70 loaves a week. He now bakes only what customers have ordered by 6 pm on the previous day. Sales fell by 12 percent in the first month but have since recovered. The money saved on flour and electricity has paid for a second oven."
+    },
+    {
+      "sample": "07-bridge",
+      "source words": 105,
+      "summary words": 31,
+      "shorter by": 0.7,
+      "seconds": 3.0,
+      "unsupported numbers": [],
+      "summary": "The Alder Street bridge was built in 1968 and carries around 18,000 vehicles a day. Drivers are being sent to the ring road, and journeys are taking about 25 minutes longer."
+    },
+    {
+      "sample": "08-phones",
+      "source words": 111,
+      "summary words": 44,
+      "shorter by": 0.6,
+      "seconds": 2.5,
+      "unsupported numbers": [],
+      "summary": "Half of the group attended weekly lessons on video calls, maps and online safety. The other half received a printed guide. Six months later, those who took the lessons were making three times as many video calls and scored lower on a loneliness test."
+    },
+    {
+      "sample": "09-river",
+      "source words": 110,
+      "summary words": 49,
+      "shorter by": 0.55,
+      "seconds": 3.2,
+      "unsupported numbers": [],
+      "summary": "Salmon have returned to the upper part of the River Tarn for the first time in more than 90 years. Volunteers counted 46 adult fish in November, two years after an old mill dam was removed. The dam had blocked the river since 1911 and no longer produced power."
+    },
+    {
+      "sample": "10-museum",
+      "source words": 106,
+      "summary words": 46,
+      "shorter by": 0.57,
+      "seconds": 2.9,
+      "unsupported numbers": [],
+      "summary": "The Maritime Museum will let visitors decide the price of their tickets every Wednesday from March. The museum hopes to attract local families, who made up only 15 percent of its visitors last year. A two-month trial last autumn doubled the number of visitors on Wednesdays."
+    }
+  ]
+}

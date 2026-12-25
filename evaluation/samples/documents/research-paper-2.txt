@@ -1,0 +1,5 @@
+Sparse Attention for Long Clinical Notes. Abstract: Transformer models struggle with long
+inputs. We propose a sparse attention pattern that follows section headings. On two public
+benchmarks our method improves F1 by 1.9 points over the baseline while using 40 percent less
+memory. Ablation experiments show that heading embeddings account for most of the gain. Code
+will be released.

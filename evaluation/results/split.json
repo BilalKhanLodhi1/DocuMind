@@ -1,0 +1,115 @@
+{
+  "boundaries": 11,
+  "found": 11,
+  "correct": 10,
+  "exact PDFs": 3,
+  "rows": [
+    {
+      "pdf": "A simple",
+      "expected starts": [
+        2,
+        3
+      ],
+      "found starts": [
+        2,
+        3
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "labels": [
+        "1 invoice",
+        "2 letter",
+        "3-4 report"
+      ],
+      "unclear pages": [],
+      "seconds": 9.5
+    },
+    {
+      "pdf": "B with a blank page",
+      "expected starts": [
+        4,
+        6
+      ],
+      "found starts": [
+        4,
+        6
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "labels": [
+        "1-3 resume",
+        "4-5 legal",
+        "6 invoice"
+      ],
+      "unclear pages": [
+        3
+      ],
+      "seconds": 8.6
+    },
+    {
+      "pdf": "C long documents",
+      "expected starts": [
+        3,
+        5
+      ],
+      "found starts": [
+        2,
+        3,
+        5
+      ],
+      "precision": 0.67,
+      "recall": 1.0,
+      "labels": [
+        "1 research paper",
+        "2 report",
+        "3-4 assignment",
+        "5 letter"
+      ],
+      "unclear pages": [],
+      "seconds": 9.3
+    },
+    {
+      "pdf": "D same type in a row",
+      "expected starts": [
+        2,
+        3
+      ],
+      "found starts": [
+        3
+      ],
+      "precision": 1.0,
+      "recall": 0.5,
+      "labels": [
+        "1-2 invoice",
+        "3 report"
+      ],
+      "unclear pages": [
+        2
+      ],
+      "seconds": 5.5
+    },
+    {
+      "pdf": "E single pages",
+      "expected starts": [
+        2,
+        3,
+        4
+      ],
+      "found starts": [
+        2,
+        3,
+        4
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "labels": [
+        "1 legal",
+        "2 letter",
+        "3 assignment",
+        "4 resume"
+      ],
+      "unclear pages": [],
+      "seconds": 7.0
+    }
+  ]
+}

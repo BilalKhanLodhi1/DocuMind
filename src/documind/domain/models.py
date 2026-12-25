@@ -19,6 +19,20 @@ class SummaryLength(Enum):
 
 
 @dataclass(frozen=True, slots=True)
+class CharacterLimit:
+    """The most characters a summary may have, counting spaces.
+
+    Invariant: at least 1.
+    """
+
+    characters: int
+
+    def __post_init__(self) -> None:
+        if self.characters < 1:
+            raise ValueError("a character limit must be at least 1")
+
+
+@dataclass(frozen=True, slots=True)
 class PageRange:
     """Pages ``start`` to ``end``, counted from 1, both included.
 
@@ -106,15 +120,20 @@ class Classification:
 class SplitSuggestion:
     """A run of pages that appear to be one document.
 
-    Invariant: ``confidence`` is between 0 and 1.
+    ``unclear_pages`` had too little text or a low score, and took a neighbour's label.
+
+    Invariants: ``confidence`` is between 0 and 1, and unclear pages are in the range.
     """
 
     page_range: PageRange
     label: str
     confidence: float
+    unclear_pages: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         _require_probability(self.confidence)
+        if any(not self.page_range.start <= p <= self.page_range.end for p in self.unclear_pages):
+            raise ValueError("unclear pages must be in the range")
 
 
 def _require_probability(value: float) -> None:
