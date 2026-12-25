@@ -57,3 +57,12 @@
 - **Fix:** `_load_saved_or_download` in `hf_models.py` uses the saved copy first. The revision is
   pinned, so there is nothing to update. An offline start now takes about 12 seconds.
 - **Regression test:** `test_network_is_used_only_when_files_are_missing`.
+
+## Bug 7: the coverage report left out whole functions (25 Dec 2026)
+- **Symptom:** `page_ranges.py` still had 21 statements after a new function was added.
+- **Cause:** a setting meant to skip `...` placeholder lines also matched type hints such as
+  `tuple[str, ...]`. Coverage then ignores the entire function. Reports of 100% before this fix
+  did not include those functions.
+- **Fix:** the pattern in `pyproject.toml` now matches only a line that is nothing but `...`.
+  The count rose from 395 to 476 statements, and coverage was still 100%.
+- **Check:** compare the statement count with the file when a number does not change as expected.

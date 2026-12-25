@@ -12,6 +12,8 @@ MAX_REDUCTION_ROUNDS: Final = 3
 CLASSIFIER_TOKENS: Final = 400
 # Below this, a label is shown as uncertain. To be tuned with the evaluation.
 MIN_CONFIDENCE: Final = 0.50
+# Smart Split does not classify pages with fewer words, such as blank pages.
+MIN_PAGE_WORDS: Final = 10
 
 MAX_FILE_BYTES: Final = 20 * 1024 * 1024
 MAX_UNCOMPRESSED_DOCX_BYTES: Final = 200 * 1024 * 1024

@@ -66,3 +66,21 @@ def group_pages(labels: Sequence[str]) -> tuple[tuple[PageRange, str], ...]:
         groups.append((PageRange(start, end), label))
         start = end + 1
     return tuple(groups)
+
+
+def fill_gaps(labels: Sequence[str | None]) -> tuple[str, ...] | None:
+    """Give every page without a label the label of a neighbour.
+
+    A gap takes the label before it. Gaps at the start take the first label after them.
+
+    Ensures: the result is as long as the input, and existing labels are unchanged.
+    Returns: ``None`` if there is no label at all.
+    """
+    current = next((label for label in labels if label is not None), None)
+    if current is None:
+        return None
+    filled: list[str] = []
+    for label in labels:
+        current = label if label is not None else current
+        filled.append(current)
+    return tuple(filled)

@@ -26,6 +26,7 @@ One app for common document jobs, with AI that reads the document.
 | Classify | Recognises assignments, research papers, reports, resumes, invoices, legal documents and letters |
 | Convert | Word to PDF, and PDF to Word |
 | Merge and split | Joins PDFs in your order, or splits one by ranges such as `1-3,5,8-10` |
+| Smart Split | Finds the separate documents inside a combined PDF, lets you correct the result, then splits |
 
 ![The Summarize tab](docs/images/summarize.png)
 
@@ -54,6 +55,7 @@ downloads two AI models (1.6 GB). After that it works without the internet. Pres
 - English only. Files up to 20 MB and 100 pages; text up to 50,000 characters.
 - Scanned documents, password-protected files, macros and old `.doc` files are not supported.
 - Summaries can miss the main point or contain mistakes. Always check important facts.
+- Smart Split cannot separate two documents of the same type in a row.
 - PDF to Word turns tables without borders into plain text.
 
 ## Development

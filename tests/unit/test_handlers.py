@@ -8,6 +8,7 @@ from documind.domain.errors import EmptyInputError, InputTooShortError
 from documind.services.classification import ClassificationService
 from documind.services.conversion import ConversionService
 from documind.services.pdf_tools import PdfTools
+from documind.services.smart_split import SmartSplitService
 from documind.services.summarization import SummarizationService
 from documind.ui.handlers import Handlers, friendly_message
 from documind.ui.work_folder import work_folder
@@ -23,15 +24,21 @@ from tests.fakes import (
 PDF = b"%PDF-fake\none\ntwo\nthree"
 
 
-def make_handlers(reply: str = "Short.", scores: dict[str, float] | None = None) -> Handlers:
-    extractor = FakeTextExtractor("invoice " * 100)
+def make_handlers(
+    reply: str = "Short.",
+    scores: dict[str, float] | None = None,
+    pages: tuple[str, ...] = ("invoice " * 100,),
+) -> Handlers:
+    extractor = FakeTextExtractor(*pages)
     editor = FakePdfEditor()
     labels = tuple(scores) if scores else ("invoice", "letter")
+    types = ClassificationService(FakeClassifier(scores), extractor, labels)
     return Handlers(
         SummarizationService(FakeSummarizer(reply), FakeLanguageDetector(), extractor),
-        ClassificationService(FakeClassifier(scores), extractor, labels),
+        types,
         ConversionService(FakeConverter(PDF), FakeConverter(fails=True), editor),
         PdfTools(editor),
+        SmartSplitService(types, extractor),
     )
 
 
@@ -85,8 +92,18 @@ def test_merge_and_split_return_files(pdf: str) -> None:
     ]
 
 
+def test_suggestion_can_be_edited_and_split(pdf: str) -> None:
+    handlers = make_handlers(pages=("invoice " * 20, "", "letter " * 20))
+    rows, ranges = handlers.suggest(pdf, lambda done, total: None)
+    assert rows == [["1-2", "Invoice", "90%", "2"], ["3", "Letter", "90%", "None"]]
+    assert ranges == "1-2,3"
+    assert len(handlers.split(pdf, ranges)) == 2
+
+
 def test_missing_files_are_explained() -> None:
     handlers = make_handlers()
+    with pytest.raises(EmptyInputError, match="Choose a file"):
+        handlers.suggest(None, lambda done, total: None)
     with pytest.raises(EmptyInputError, match="Choose a file"):
         handlers.convert(None)
     with pytest.raises(EmptyInputError, match="Choose a file"):

@@ -13,7 +13,8 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
-exclude_also = ["\\.\\.\\."]
+# Only a line that is nothing but "...". A looser pattern also hides tuple[str, ...].
+exclude_also = ["^\\s*\\.\\.\\.$"]
 
 [tool.ruff]
 target-version = "py312"

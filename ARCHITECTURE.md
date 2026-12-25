@@ -163,7 +163,8 @@ Summary(text: str, source_words: int, summary_words: int,
         chunks: int, unsupported_numbers: tuple[str, ...])
 Classification(label: str, confidence: float,    # invariant: 0 <= confidence <= 1
                scores: tuple[tuple[str, float], ...])
-SplitSuggestion(page_range: PageRange, label: str, confidence: float)
+SplitSuggestion(page_range: PageRange, label: str, confidence: float,
+                unclear_pages: tuple[int, ...])  # pages that took a neighbour's label
 
 # ports.py
 class SummarizerModel(Protocol):

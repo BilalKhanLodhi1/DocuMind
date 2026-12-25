@@ -8,8 +8,9 @@ from documind import config
 from documind.adapters.hf_models import HuggingFaceClassifier, HuggingFaceSummarizer
 from documind.adapters.language_detector import LangdetectDetector
 from documind.domain.errors import ModelError
-from documind.domain.models import SummaryLength
+from documind.domain.models import Document, SummaryLength
 from documind.services.classification import ClassificationService
+from documind.services.smart_split import SmartSplitService
 from documind.services.summarization import SummarizationService
 from tests.fakes import FakeTextExtractor
 
@@ -88,6 +89,20 @@ def test_recognises_clear_documents(types: ClassificationService, text: str, lab
     result = types.classify(text)
     assert result.label == label
     assert types.is_confident(result)
+
+
+def test_smart_split_finds_clear_boundaries(types: ClassificationService) -> None:
+    invoice = "INVOICE 88. Bill to: Northwind. 3 desks at $120. Total due $396 within 30 days."
+    letter = (
+        "Dear Mr Khan, Thank you for your visit last week. I hope to see you again in spring. "
+        "Yours sincerely, Anna Berg"
+    )
+    document = Document("in.pdf", (invoice, "", letter))
+    suggestions = SmartSplitService(types, FakeTextExtractor("unused")).suggest_for(document)
+    assert [(str(item.page_range), item.label) for item in suggestions] == [
+        ("1-2", "invoice"),
+        ("3", "letter"),
+    ]
 
 
 def test_meaningless_text_is_not_confident(types: ClassificationService) -> None:
