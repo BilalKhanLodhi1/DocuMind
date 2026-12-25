@@ -22,12 +22,14 @@ class FakeSummarizer:
         self.reply = reply
         self.fails = fails
         self.inputs: list[str] = []
+        self.limits: list[tuple[int, int]] = []
 
     def count_tokens(self, text: str) -> int:
         return len(text.split())
 
     def summarize(self, text: str, min_tokens: int, max_tokens: int) -> str:
         self.inputs.append(text)
+        self.limits.append((min_tokens, max_tokens))
         if self.fails:
             raise ModelError("The summary model failed.")
         return self.reply if self.reply is not None else " ".join(text.split()[:max_tokens])
@@ -39,8 +41,10 @@ class FakeClassifier:
     def __init__(self, scores: Mapping[str, float] | None = None, fails: bool = False) -> None:
         self.scores = scores
         self.fails = fails
+        self.inputs: list[str] = []
 
     def classify(self, text: str, labels: Sequence[str]) -> Mapping[str, float]:
+        self.inputs.append(text)
         if self.fails:
             raise ModelError("The classification model failed.")
         if self.scores is not None:

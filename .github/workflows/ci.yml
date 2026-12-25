@@ -62,4 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker compose build app
-      - run: docker compose run --rm integration
+      # The models are too large to download on every run, so those tests run locally.
+      - run: >
+          docker compose run --rm integration
+          pytest -p no:cacheprovider -m "integration and not models"

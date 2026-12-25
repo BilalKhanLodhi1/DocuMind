@@ -2,7 +2,10 @@
 pythonpath = ["src", "."]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
-markers = ["integration: uses real models, LibreOffice or PDF libraries; run in the app image"]
+markers = [
+    "integration: uses real models, LibreOffice or PDF libraries; run in the app image",
+    "models: also needs the downloaded AI models",
+]
 
 [tool.coverage.run]
 source = ["documind"]
@@ -33,5 +36,5 @@ files = ["src", "tests"]
 
 # These libraries are installed only in the app image, or have no type information.
 [[tool.mypy.overrides]]
-module = ["docx.*", "pdf2docx.*", "pymupdf.*", "pypdf.*"]
+module = ["docx.*", "langdetect.*", "pdf2docx.*", "pymupdf.*", "pypdf.*", "torch.*", "transformers.*"]
 ignore_missing_imports = true

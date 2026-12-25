@@ -56,3 +56,17 @@ Each entry gives the options, the choice, the reason and the trade-off.
 - **Choice:** still block remote links, macros and active content in each job's profile.
 - **Reason:** a second layer costs nothing and protects us if the default changes.
 - **Trade-off:** none seen in our tests.
+
+## 9. Limit summary length by the size of the source (25 Dec 2026)
+- **Options:** fixed lengths for every text; a share of the source with an upper limit.
+- **Choice:** at most 30, 50 or 80 percent of the source, and at most 60, 130 or 250 tokens.
+- **Reason:** a fixed 250 tokens would ask for more text than a short source contains.
+- **Trade-off:** more to explain. Asking for more also lowers quality: with a minimum of 100 tokens
+  for a 150-token text, the model wrote "every new new tree".
+
+## 10. No language check for classification (25 Dec 2026)
+- **Options:** require English, as for summaries; accept any text.
+- **Choice:** accept any text that is not blank, as the specification says.
+- **Reason:** language detection is unreliable on short texts made of names and numbers, such as
+  invoices, and would refuse valid documents.
+- **Trade-off:** labels for other languages are not tested. The page must say English only.
