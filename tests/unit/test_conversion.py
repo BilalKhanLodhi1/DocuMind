@@ -49,6 +49,12 @@ def test_pdf_to_word(pdf: Path, tmp_path: Path) -> None:
     assert pdf.read_bytes() == PDF
 
 
+def test_direction_follows_the_content(word: Path, pdf: Path, tmp_path: Path) -> None:
+    service = ConversionService(FakeConverter(PDF), FakeConverter(docx_bytes()), FakePdfEditor())
+    assert service.convert(word, tmp_path) == tmp_path / "converted.pdf"
+    assert service.convert(pdf, tmp_path) == tmp_path / "converted.docx"
+
+
 @pytest.mark.parametrize(
     ("converter", "message"),
     [

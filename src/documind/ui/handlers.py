@@ -1,0 +1,95 @@
+"""Connects the page to the services and turns results into text.
+
+This module does not import Gradio, so it can be tested without a browser.
+"""
+
+import logging
+import traceback
+from collections.abc import Sequence
+from pathlib import Path
+
+from documind.domain.errors import DocuMindError, EmptyInputError
+from documind.domain.models import SummaryLength
+from documind.services.classification import ClassificationService
+from documind.services.conversion import ConversionService
+from documind.services.pdf_tools import PdfTools
+from documind.services.summarization import SummarizationService
+from documind.ui.work_folder import work_folder
+
+logger = logging.getLogger(__name__)
+
+
+class Handlers:
+    """One method for each button."""
+
+    def __init__(
+        self,
+        summaries: SummarizationService,
+        types: ClassificationService,
+        conversion: ConversionService,
+        pdf_tools: PdfTools,
+    ) -> None:
+        self._summaries = summaries
+        self._types = types
+        self._conversion = conversion
+        self._pdf_tools = pdf_tools
+
+    def summarize(self, text: str, file: str | None, length: str) -> tuple[str, str]:
+        """Return the summary and a line about it. A file is used instead of the text."""
+        choice = SummaryLength(length)
+        if file:
+            result = self._summaries.summarize_file(Path(file), choice)
+        else:
+            result = self._summaries.summarize(text, choice)
+        change = 100 - round(100 * result.summary_words / result.source_words)
+        details = (
+            f"**{result.source_words:,} words → {result.summary_words:,}** ({change}% shorter)"
+        )
+        if result.unsupported_numbers:
+            numbers = ", ".join(result.unsupported_numbers)
+            details += f"\n\n⚠️ **Check these numbers.** They are not in the source: {numbers}"
+        return result.text, details
+
+    def classify(self, text: str, file: str | None) -> tuple[str, dict[str, float]]:
+        """Return a headline and the three best labels. A file is used instead of the text."""
+        result = self._types.classify_file(Path(file)) if file else self._types.classify(text)
+        if self._types.is_confident(result):
+            headline = f"### {result.label.capitalize()}\n{result.confidence:.0%} confident"
+        else:
+            headline = "### Uncertain\nNo type is a clear match. These are the closest."
+        return headline, {label.capitalize(): score for label, score in result.scores[:3]}
+
+    def convert(self, file: str | None) -> str:
+        """Return the path of the converted file."""
+        source = _required(file)
+        with work_folder() as folder:
+            return str(self._conversion.convert(source, folder))
+
+    def merge(self, files: Sequence[str] | None) -> str:
+        """Return the path of the merged PDF."""
+        with work_folder() as folder:
+            output = folder / "merged.pdf"
+            self._pdf_tools.merge([Path(file) for file in files or ()], output)
+            return str(output)
+
+    def split(self, file: str | None, ranges: str) -> list[str]:
+        """Return the paths of the new PDFs."""
+        source = _required(file)
+        with work_folder() as folder:
+            return [str(path) for path in self._pdf_tools.split(source, ranges, folder)]
+
+
+def friendly_message(error: Exception) -> str:
+    """Return a message that is safe to show, and log anything unexpected."""
+    if isinstance(error, DocuMindError):
+        return str(error)
+    # The error's own text is left out of the log, because it could quote a document.
+    frames = "".join(traceback.format_tb(error.__traceback__))
+    logger.error("Unexpected %s\n%s", type(error).__name__, frames)
+    return "Something went wrong. Please try again, or try a different file."
+
+
+def _required(file: str | None) -> Path:
+    if not file:
+        raise EmptyInputError("Choose a file first.")
+    return Path(file)

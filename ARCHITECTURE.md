@@ -101,7 +101,8 @@ documind/
 ├── app.py                     # composition root and Gradio launch
 ├── README.md                  # setup, usage, screenshots
 ├── ARCHITECTURE.md
-├── requirements.txt           # runtime, pinned
+├── requirements.txt           # runtime, pinned; also used by the Space
+├── packages.txt               # LibreOffice and fonts for the Space
 ├── requirements-dev.txt
 ├── Dockerfile                 # Python, LibreOffice, fonts
 ├── compose.yaml               # local port and model cache volume
@@ -120,6 +121,7 @@ documind/
 │   ├── ports.py               # Protocol interfaces
 │   ├── services/
 │   │   ├── validation.py
+│   │   ├── document_reader.py
 │   │   ├── summarization.py
 │   │   ├── classification.py
 │   │   ├── pdf_tools.py
@@ -127,6 +129,7 @@ documind/
 │   │   └── smart_split.py
 │   ├── adapters/
 │   │   ├── hf_models.py
+│   │   ├── gpu.py                 # ZeroGPU on the Space, nothing elsewhere
 │   │   ├── text_extractor.py
 │   │   ├── pypdf_editor.py
 │   │   ├── pdf2docx_converter.py
@@ -134,6 +137,7 @@ documind/
 │   │   └── language_detector.py
 │   └── ui/
 │       ├── layout.py
+│       ├── work_folder.py         # temporary folder per request
 │       └── handlers.py        # maps errors to friendly messages
 ├── tests/
 │   ├── fakes.py
