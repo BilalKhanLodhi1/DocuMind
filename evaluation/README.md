@@ -30,6 +30,19 @@ Ten articles of 105 to 120 words, Medium length.
 The model mostly copies sentences from the article. It can leave out the main point: the summary of
 `07-bridge` never says that the bridge is closed.
 
+### Length in characters
+The same ten articles with three limits. The number is a maximum, filled with whole sentences.
+
+| Limit | Average used | Lowest | Highest |
+|---|---|---|---|
+| 100 | 84% | 68% | 99% |
+| 200 | 89% | 66% | 98% |
+| 400 | 96% | 86% | 100% |
+
+None of the 30 summaries was over its limit, cut inside a sentence, or had a number that is not in the
+source. With a tight limit, a chosen sentence can depend on one that was left out. A summary of
+`08-phones` starts with "The other half received a printed guide."
+
 ## Smart Split
 Five combined PDFs with 11 boundaries between documents.
 
@@ -53,7 +66,7 @@ Five small Word files were converted to PDF and back. None failed, and every wor
 | Headings | Text kept, heading style lost |
 | Bullet and numbered lists | Text kept, list style lost |
 
-Page layout, fonts, columns, headers and large files were not measured.
+PowerPoint to PDF was not part of this measurement. Tests cover it with small files. Page layout, fonts, columns, headers and large files were not measured.
 
 ## Repeat it
 Start the app once so that the models are downloaded, then:
@@ -62,7 +75,7 @@ Start the app once so that the models are downloaded, then:
 docker compose build app
 docker compose --profile test build integration
 docker compose run --rm -v "$PWD/evaluation/results:/app/evaluation/results" integration \
-  python evaluation/evaluate.py classify summarize split convert longest
+  python evaluation/evaluate.py classify summarize characters split convert longest
 ```
 
 This replaces the saved results. Times will differ on another computer.

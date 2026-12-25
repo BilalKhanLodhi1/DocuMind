@@ -1,6 +1,6 @@
 """Measures DocuMind with the real models and tools, and saves every result.
 
-Run one part or more: classify, summarize, longest, split, convert.
+Run one part or more: classify, summarize, characters, longest, split, convert.
 Results go to evaluation/results. Failures are kept, never hidden.
 """
 
@@ -26,7 +26,7 @@ from documind.adapters.libreoffice_converter import LibreOfficeConverter
 from documind.adapters.pdf2docx_converter import Pdf2DocxConverter
 from documind.adapters.pypdf_editor import PypdfEditor
 from documind.adapters.text_extractor import FileTextExtractor
-from documind.domain.models import SummaryLength
+from documind.domain.models import CharacterLimit, SummaryLength
 from documind.services.classification import ClassificationService
 from documind.services.conversion import ConversionService
 from documind.services.smart_split import SmartSplitService
@@ -108,6 +108,38 @@ def summarize() -> dict[str, Any]:
     return {
         "average seconds": round(sum(r["seconds"] for r in rows) / len(rows), 1),
         "average shorter by": round(sum(r["shorter by"] for r in rows) / len(rows), 2),
+        "rows": rows,
+    }
+
+
+def characters() -> dict[str, Any]:
+    """Compare the length of a summary with the number of characters asked for."""
+    service = _summaries()
+    rows = []
+    for path in sorted((SAMPLES / "articles").glob("*.txt")):
+        for limit in (100, 200, 400):
+            result = service.summarize(path.read_text(encoding="utf-8"), CharacterLimit(limit))
+            rows.append(
+                {
+                    "sample": path.stem,
+                    "asked for": limit,
+                    "received": len(result.text),
+                    "unsupported numbers": list(result.unsupported_numbers),
+                    "summary": result.text,
+                }
+            )
+    used = {}
+    for limit in (100, 200, 400):
+        shares = [round(100 * r["received"] / limit) for r in rows if r["asked for"] == limit]
+        used[str(limit)] = {
+            "lowest percent": min(shares),
+            "average percent": round(sum(shares) / len(shares)),
+            "highest percent": max(shares),
+        }
+    return {
+        "over the limit": sum(r["received"] > r["asked for"] for r in rows),
+        "shortened with an ellipsis": sum(r["summary"].endswith("\u2026") for r in rows),
+        "used": used,
         "rows": rows,
     }
 
@@ -276,6 +308,7 @@ WORD_FILES: dict[str, Callable[[Any, Path], None]] = {
 PARTS = {
     "classify": classify,
     "summarize": summarize,
+    "characters": characters,
     "longest": longest,
     "split": split,
     "convert": convert,
