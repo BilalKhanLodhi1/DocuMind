@@ -1,0 +1,32 @@
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+markers = ["integration: uses real models, LibreOffice or PDF libraries; run in the app image"]
+
+[tool.coverage.run]
+source = ["documind"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["\\.\\.\\."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT", "RUF", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+# The Phase 0 script uses assert as its check, and runs LibreOffice from PATH.
+"scripts/**" = ["S101", "S603", "S607"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+files = ["src", "tests"]

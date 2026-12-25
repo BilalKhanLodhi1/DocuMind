@@ -1,0 +1,44 @@
+# Decisions
+
+Each entry gives the options, the choice, the reason and the trade-off.
+
+## 1. Turn off automatic safetensors conversion (25 Dec 2026)
+- **Options:** leave the Transformers default; switch model; set `DISABLE_SAFETENSORS_CONVERSION=1`.
+- **Choice:** set the variable in the Dockerfile.
+- **Reason:** the default downloads a second 1.2 GB copy from a revision we did not pin.
+- **Trade-off:** we load the `.bin` file, so `weights_only=True` must stay.
+
+## 2. Load the classifier as float32 (25 Dec 2026)
+- **Options:** keep the stored float16; convert to float32.
+- **Choice:** float32. All 202 stored tensors are float16.
+- **Reason:** float16 is aimed at GPUs and can be slow or unsupported on a CPU. We did not
+  measure float16 speed ourselves.
+- **Trade-off:** about twice the memory for this model.
+
+## 3. Page ranges keep the user's order and may overlap (25 Dec 2026)
+- **Options:** sort and reject overlaps; keep exactly what the user typed.
+- **Choice:** keep it, but reject the same range twice.
+- **Reason:** each range becomes its own file, and one page may be wanted in two files.
+- **Trade-off:** an accidental overlap such as `1-3,3-5` is not reported.
+
+## 4. Run unit tests in a small container (25 Dec 2026)
+- **Options:** the app image (3 GB); Python on each member's machine; a small test image.
+- **Choice:** a `test` service in `compose.yaml` without PyTorch.
+- **Reason:** same Python 3.12 for everyone, and it proves the logic does not need PyTorch.
+- **Trade-off:** a second, small image to build.
+
+## 5. Accept one known Pillow vulnerability for now (25 Dec 2026)
+- **Issue:** GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) in Pillow 13.0.0, which Gradio needs. Dividing
+  with `ImageMath` can crash the program. No fixed version exists yet.
+- **Options:** block all work until a fix; ignore every audit result; ignore this one ID.
+- **Choice:** ignore this ID only.
+- **Reason:** DocuMind does not use `ImageMath`, and a search of the installed Python packages
+  found no use of it outside Pillow.
+- **Trade-off:** it must be reviewed again. Remove the exception when Pillow releases a fix.
+
+## 6. Host on a free ZeroGPU Space (25 Dec 2026)
+- **Options:** local demo only; Docker Space with PRO ($9 a month); Gradio Space on ZeroGPU (free).
+- **Choice:** ZeroGPU, and keep Docker for development and as the offline backup.
+- **Reason:** the brief asks for Spaces, and new Docker Spaces now need a paid plan.
+- **Trade-off:** a second environment to support, daily GPU quotas for visitors, and documents
+  sent to the Space leave the user's computer.

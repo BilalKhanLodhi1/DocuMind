@@ -1,0 +1,31 @@
+name: documind
+
+services:
+  app:
+    build: .
+    image: documind:dev
+    ports:
+      - "127.0.0.1:7860:7860" # this computer only
+    volumes:
+      - models:/models # downloaded once, then reused offline
+
+  # Fast checks without PyTorch: docker compose run --rm test
+  test:
+    profiles: [test]
+    image: documind:test
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        COPY requirements-dev.txt /tmp/
+        RUN pip install --no-cache-dir -r /tmp/requirements-dev.txt
+        WORKDIR /app
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      COVERAGE_FILE: /tmp/.coverage
+    volumes:
+      - .:/app
+    command: pytest -p no:cacheprovider -m "not integration" --cov=documind.domain --cov=documind.services --cov-fail-under=90
+
+volumes:
+  models:
