@@ -17,24 +17,25 @@ class PypdfEditor:
     """Implements ``PdfEditor``."""
 
     def page_count(self, path: Path) -> int:
-        with _translated_errors(), _open(path) as reader:
+        with translated_pdf_errors(), open_pdf(path) as reader:
             return len(reader.pages)
 
     def merge(self, paths: Sequence[Path], output: Path) -> None:
-        with _translated_errors(), PdfWriter() as writer:
+        with translated_pdf_errors(), PdfWriter() as writer:
             for path in paths:
-                with _open(path) as reader:
+                with open_pdf(path) as reader:
                     writer.append(reader)
             writer.write(output)
 
     def extract_pages(self, path: Path, pages: PageRange, output: Path) -> None:
-        with _translated_errors(), _open(path) as reader, PdfWriter() as writer:
+        with translated_pdf_errors(), open_pdf(path) as reader, PdfWriter() as writer:
             writer.append(reader, pages=(pages.start - 1, pages.end))
             writer.write(output)
 
 
 @contextmanager
-def _open(path: Path) -> Iterator[PdfReader]:
+def open_pdf(path: Path) -> Iterator[PdfReader]:
+    """Open a PDF that has pages and no protection."""
     try:
         reader = PdfReader(path)
     except DependencyError as error:
@@ -49,7 +50,8 @@ def _open(path: Path) -> Iterator[PdfReader]:
 
 
 @contextmanager
-def _translated_errors() -> Iterator[None]:
+def translated_pdf_errors() -> Iterator[None]:
+    """Turn pypdf's errors into ours."""
     try:
         yield
     except (DocuMindError, OSError):
