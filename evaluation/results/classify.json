@@ -1,0 +1,189 @@
+{
+  "samples": 21,
+  "accuracy": 0.9523809523809523,
+  "confusion": {
+    "assignment -> assignment": 3,
+    "invoice -> invoice": 2,
+    "invoice -> report": 1,
+    "legal -> legal": 3,
+    "letter -> letter": 3,
+    "report -> report": 3,
+    "research paper -> research paper": 3,
+    "resume -> resume": 3
+  },
+  "confidence limits": {
+    "0.3": {
+      "shown as certain": 21,
+      "of these correct": 20
+    },
+    "0.4": {
+      "shown as certain": 21,
+      "of these correct": 20
+    },
+    "0.5": {
+      "shown as certain": 20,
+      "of these correct": 20
+    },
+    "0.6": {
+      "shown as certain": 20,
+      "of these correct": 20
+    },
+    "0.7": {
+      "shown as certain": 20,
+      "of these correct": 20
+    },
+    "0.8": {
+      "shown as certain": 19,
+      "of these correct": 19
+    }
+  },
+  "rows": [
+    {
+      "sample": "assignment-1",
+      "expected": "assignment",
+      "predicted": "assignment",
+      "confidence": 0.891,
+      "seconds": 2.97
+    },
+    {
+      "sample": "assignment-2",
+      "expected": "assignment",
+      "predicted": "assignment",
+      "confidence": 0.851,
+      "seconds": 3.4
+    },
+    {
+      "sample": "assignment-3",
+      "expected": "assignment",
+      "predicted": "assignment",
+      "confidence": 0.882,
+      "seconds": 1.81
+    },
+    {
+      "sample": "invoice-1",
+      "expected": "invoice",
+      "predicted": "invoice",
+      "confidence": 0.975,
+      "seconds": 2.0
+    },
+    {
+      "sample": "invoice-2",
+      "expected": "invoice",
+      "predicted": "invoice",
+      "confidence": 0.88,
+      "seconds": 1.83
+    },
+    {
+      "sample": "invoice-3",
+      "expected": "invoice",
+      "predicted": "report",
+      "confidence": 0.405,
+      "seconds": 1.78
+    },
+    {
+      "sample": "legal-1",
+      "expected": "legal",
+      "predicted": "legal",
+      "confidence": 0.921,
+      "seconds": 1.86
+    },
+    {
+      "sample": "legal-2",
+      "expected": "legal",
+      "predicted": "legal",
+      "confidence": 0.959,
+      "seconds": 1.75
+    },
+    {
+      "sample": "legal-3",
+      "expected": "legal",
+      "predicted": "legal",
+      "confidence": 0.95,
+      "seconds": 1.9
+    },
+    {
+      "sample": "letter-1",
+      "expected": "letter",
+      "predicted": "letter",
+      "confidence": 0.981,
+      "seconds": 1.79
+    },
+    {
+      "sample": "letter-2",
+      "expected": "letter",
+      "predicted": "letter",
+      "confidence": 0.972,
+      "seconds": 1.83
+    },
+    {
+      "sample": "letter-3",
+      "expected": "letter",
+      "predicted": "letter",
+      "confidence": 0.987,
+      "seconds": 1.76
+    },
+    {
+      "sample": "report-1",
+      "expected": "report",
+      "predicted": "report",
+      "confidence": 0.978,
+      "seconds": 1.75
+    },
+    {
+      "sample": "report-2",
+      "expected": "report",
+      "predicted": "report",
+      "confidence": 0.969,
+      "seconds": 1.79
+    },
+    {
+      "sample": "report-3",
+      "expected": "report",
+      "predicted": "report",
+      "confidence": 0.948,
+      "seconds": 1.84
+    },
+    {
+      "sample": "research-paper-1",
+      "expected": "research paper",
+      "predicted": "research paper",
+      "confidence": 0.909,
+      "seconds": 1.93
+    },
+    {
+      "sample": "research-paper-2",
+      "expected": "research paper",
+      "predicted": "research paper",
+      "confidence": 0.846,
+      "seconds": 1.78
+    },
+    {
+      "sample": "research-paper-3",
+      "expected": "research paper",
+      "predicted": "research paper",
+      "confidence": 0.769,
+      "seconds": 2.07
+    },
+    {
+      "sample": "resume-1",
+      "expected": "resume",
+      "predicted": "resume",
+      "confidence": 0.883,
+      "seconds": 1.74
+    },
+    {
+      "sample": "resume-2",
+      "expected": "resume",
+      "predicted": "resume",
+      "confidence": 0.83,
+      "seconds": 1.74
+    },
+    {
+      "sample": "resume-3",
+      "expected": "resume",
+      "predicted": "resume",
+      "confidence": 0.852,
+      "seconds": 1.43
+    }
+  ]
+}

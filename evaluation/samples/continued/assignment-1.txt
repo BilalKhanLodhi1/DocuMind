@@ -1,0 +1,4 @@
+Question 3 (5 marks). Draw a histogram of the data in Table 1 and describe its shape. Question
+4 (10 marks). A coin is flipped 200 times and lands on heads 116 times. Test whether the coin
+is fair at the 5 percent level. State your hypotheses clearly. End of homework. Total: 30
+marks.

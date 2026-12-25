@@ -23,18 +23,18 @@ Objectives:
 ## 2. Features
 | ID | Feature | Uses AI | Priority |
 |---|---|---|---|
-| F1 | Summarize pasted text, PDF or DOCX (short / medium / detailed) | Yes | Must |
+| F1 | Summarize pasted text, PDF, DOCX or PPTX (short / medium / detailed, or a maximum number of characters) | Yes | Must |
 | F2 | Classify a document: assignment, research paper, report, resume, invoice, legal, letter; with confidence | Yes | Must |
 | F3 | Merge PDFs in a chosen order | No | Must |
 | F4 | Split a PDF by ranges such as `1-3,5,8-10` | No | Must |
-| F5 | Word (.docx) to PDF | No | Must |
+| F5 | Word (.docx) or PowerPoint (.pptx) to PDF | No | Must |
 | F6 | PDF to Word | No | Must |
 | F7 | **Smart Split**: classify each page, group neighbouring pages of the same type, suggest ranges, let the user edit them, then split | Yes | Should (signature feature) |
 | F8 | **Summary check**: list numbers in the summary that do not appear in the source | No | Should |
 
 Smart Split connects the AI to the PDF tools, so the project is one system rather than a set of unrelated utilities.
 
-**Out of scope:** login, database, OCR, chat, editing PDFs, password removal, `.doc` files, languages other than English.
+**Out of scope:** login, database, OCR, chat, editing PDFs, password removal, `.doc` and `.ppt` files, languages other than English.
 
 ## 3. Technology decisions
 | Concern | Choice | Reason |
@@ -47,13 +47,14 @@ Smart Split connects the AI to the PDF tools, so the project is one system rathe
 | Read / split / merge | `pypdf` | Pure Python, BSD licence |
 | PDF to Word | `pdf2docx` | Produces editable DOCX |
 | Read DOCX | `python-docx` | Standard library for the format |
+| Read PPTX | `python-pptx` | Same design as `python-docx`; MIT licence |
 | Word to PDF | LibreOffice headless | Good fidelity and works on Linux |
 | Quality | pytest, pytest-cov, ruff, mypy, bandit, pip-audit | Testing, style, types, security |
 | Running | Docker Compose for development and the offline demo; a Hugging Face Space for the public demo | One command to start locally; a link anyone can open |
 | CI/CD | GitHub Actions: checks, then Docker image build | Every push is verified and proven buildable |
 
 Starting pins (checked 25-12-2026; confirm they install together in Phase 0):
-`transformers==5.27.1`, `torch==2.13.0`, `gradio==6.34.0`, `pypdf==7.4.2`, `pdf2docx==0.5.13`, `python-docx==1.2.0`, `langdetect==1.0.9`.
+`transformers==5.27.1`, `torch==2.13.0`, `gradio==6.34.0`, `pypdf==7.4.2`, `pdf2docx==0.5.13`, `python-docx==1.2.0`, `python-pptx==1.0.2`, `langdetect==1.0.9`.
 
 ### Known constraints: do not rediscover these
 1. **`pipeline("summarization")` was removed in Transformers v5.** Use `AutoTokenizer` + `AutoModelForSeq2SeqLM` + `model.generate()`. The `zero-shot-classification` pipeline can be used if Phase 0 confirms it.
@@ -101,7 +102,8 @@ documind/
 ├── app.py                     # composition root and Gradio launch
 ├── README.md                  # setup, usage, screenshots
 ├── ARCHITECTURE.md
-├── requirements.txt           # runtime, pinned
+├── requirements.txt           # runtime, pinned; also used by the Space
+├── packages.txt               # LibreOffice and fonts for the Space
 ├── requirements-dev.txt
 ├── Dockerfile                 # Python, LibreOffice, fonts
 ├── compose.yaml               # local port and model cache volume
@@ -116,10 +118,12 @@ documind/
 │   │   ├── errors.py
 │   │   ├── page_ranges.py     # range parsing and grouping
 │   │   ├── chunking.py
+│   │   ├── fitting.py         # whole sentences within a character limit
 │   │   └── summary_check.py
 │   ├── ports.py               # Protocol interfaces
 │   ├── services/
 │   │   ├── validation.py
+│   │   ├── document_reader.py
 │   │   ├── summarization.py
 │   │   ├── classification.py
 │   │   ├── pdf_tools.py
@@ -127,6 +131,7 @@ documind/
 │   │   └── smart_split.py
 │   ├── adapters/
 │   │   ├── hf_models.py
+│   │   ├── gpu.py                 # ZeroGPU on the Space, nothing elsewhere
 │   │   ├── text_extractor.py
 │   │   ├── pypdf_editor.py
 │   │   ├── pdf2docx_converter.py
@@ -134,6 +139,8 @@ documind/
 │   │   └── language_detector.py
 │   └── ui/
 │       ├── layout.py
+│       ├── theme.py              # colours, with style.css and logo.svg
+│       ├── work_folder.py         # temporary folder per request
 │       └── handlers.py        # maps errors to friendly messages
 ├── tests/
 │   ├── fakes.py
@@ -141,25 +148,32 @@ documind/
 │   └── integration/
 ├── evaluation/
 │   ├── samples/               # self-written or openly licensed only
+│   ├── results/               # saved output of evaluate.py
+│   ├── scoring.py
+│   ├── ratings.md             # human scores for the summaries
 │   └── evaluate.py
 └── docs/
     ├── decisions.md
     ├── debugging-log.md
     ├── refactoring-log.md
-    └── ai-usage.md
+    ├── ai-usage.md
+    ├── DocuMind-report.docx
+    └── DocuMind-slides.pptx
 ```
 
 ## 6. Core types and interfaces
 ```python
 # domain/models.py: every dataclass is frozen and validates in __post_init__
 class SummaryLength(Enum): SHORT; MEDIUM; DETAILED
+CharacterLimit(characters: int)                  # invariant: at least 1; used instead of a length
 PageRange(start: int, end: int)                  # invariant: 1 <= start <= end
 Document(name: str, pages: tuple[str, ...])      # invariant: at least one page
 Summary(text: str, source_words: int, summary_words: int,
         chunks: int, unsupported_numbers: tuple[str, ...])
 Classification(label: str, confidence: float,    # invariant: 0 <= confidence <= 1
                scores: tuple[tuple[str, float], ...])
-SplitSuggestion(page_range: PageRange, label: str, confidence: float)
+SplitSuggestion(page_range: PageRange, label: str, confidence: float,
+                unclear_pages: tuple[int, ...])  # pages that took a neighbour's label
 
 # ports.py
 class SummarizerModel(Protocol):
@@ -184,11 +198,11 @@ Write these in docstrings. Raise typed exceptions for bad user input. Use `asser
 
 | Operation | Preconditions | Postconditions |
 |---|---|---|
-| `summarize(text, length)` | 50+ words; at most 50,000 characters; English | Non-empty summary; correct word counts; input unchanged |
+| `summarize(text, length)` | 50+ words; at most 50,000 characters; English | Non-empty summary; correct word counts; never over a character limit; input unchanged |
 | `classify(text)` | Non-blank; at least 2 distinct labels | Label belongs to configured labels; scores sorted high to low |
 | `merge(paths)` | 2 to 10 valid, unencrypted PDFs | Output pages = sum of input pages; order kept |
 | `split(path, ranges)` | Every range is within the document | One file per range; each has the expected page count |
-| `convert(source)` | Real DOCX or PDF within limits | Output exists, is non-empty and opens; source unchanged |
+| `convert(source)` | Real DOCX, PPTX or PDF within limits | Output exists, is non-empty and opens; source unchanged |
 | `parse_ranges(text, total)` | `total >= 1` | Ordered valid ranges, or `InvalidPageRangeError` |
 | `suggest(document)` | 2+ pages | Ranges are contiguous, do not overlap, and cover every page once |
 
@@ -230,8 +244,8 @@ Handlers show a clear message for `DocuMindError`. For anything else, log the de
 
 | Threat | Control |
 |---|---|
-| Fake file extension | Check content: `%PDF-` header; DOCX is a ZIP containing `word/document.xml` |
-| Huge file or ZIP bomb | 20 MB per file, 100 pages, 200 MB total uncompressed DOCX |
+| Fake file extension | Check content: `%PDF-` header; DOCX is a ZIP containing `word/document.xml`; PPTX contains `ppt/presentation.xml` |
+| Huge file or ZIP bomb | 20 MB per file, 100 pages, 200 MB total uncompressed DOCX or PPTX |
 | Path traversal | Ignore user filenames for storage; generate safe names |
 | Command injection | `subprocess.run([...], shell=False)`, 60 s timeout |
 | Malicious Word file | Reject macros; use a separate temporary LibreOffice profile per job |

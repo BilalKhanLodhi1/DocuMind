@@ -1,0 +1,233 @@
+{
+  "over the limit": 0,
+  "shortened with an ellipsis": 0,
+  "used": {
+    "100": {
+      "lowest percent": 68,
+      "average percent": 84,
+      "highest percent": 99
+    },
+    "200": {
+      "lowest percent": 66,
+      "average percent": 89,
+      "highest percent": 98
+    },
+    "400": {
+      "lowest percent": 86,
+      "average percent": 96,
+      "highest percent": 100
+    }
+  },
+  "rows": [
+    {
+      "sample": "01-library",
+      "asked for": 100,
+      "received": 77,
+      "unsupported numbers": [],
+      "summary": "The building now has 40 study rooms, a children's area and a repair workshop."
+    },
+    {
+      "sample": "01-library",
+      "asked for": 200,
+      "received": 166,
+      "unsupported numbers": [],
+      "summary": "The building now has 40 study rooms, a children's area and a repair workshop. During the closure, staff ran a mobile library that visited 25 neighbourhoods each week."
+    },
+    {
+      "sample": "01-library",
+      "asked for": 400,
+      "received": 391,
+      "unsupported numbers": [],
+      "summary": "The building now has 40 study rooms, a children's area and a repair workshop. During the closure, staff ran a mobile library that visited 25 neighbourhoods each week. The director said that visits had fallen before the project because the old building had few power sockets and poor heating. Membership remains free for residents, and opening hours have been extended until 9 pm on weekdays."
+    },
+    {
+      "sample": "02-trees",
+      "asked for": 100,
+      "received": 97,
+      "unsupported numbers": [],
+      "summary": "Streets with mature trees were on average 2.8 degrees cooler in summer than streets without them."
+    },
+    {
+      "sample": "02-trees",
+      "asked for": 200,
+      "received": 187,
+      "unsupported numbers": [],
+      "summary": "Streets with mature trees were on average 2.8 degrees cooler in summer than streets without them. Large trees held back up to 40 percent of the rain that fell on them during light storms."
+    },
+    {
+      "sample": "02-trees",
+      "asked for": 400,
+      "received": 389,
+      "unsupported numbers": [],
+      "summary": "Streets with mature trees were on average 2.8 degrees cooler in summer than streets without them. Shade lowered the use of air conditioning and residents reported walking more often. Large trees held back up to 40 percent of the rain that fell on them during light storms. The authors recommend paying for five years of care for every new tree, and planting first in the hottest districts."
+    },
+    {
+      "sample": "03-ferry",
+      "asked for": 100,
+      "received": 81,
+      "unsupported numbers": [],
+      "summary": "Island's only ferry will stop running for six weeks while its engine is replaced."
+    },
+    {
+      "sample": "03-ferry",
+      "asked for": 200,
+      "received": 186,
+      "unsupported numbers": [],
+      "summary": "Island's only ferry will stop running for six weeks from 1 February while its engine is replaced. A smaller passenger boat will make four trips a day, but it cannot carry cars or trucks."
+    },
+    {
+      "sample": "03-ferry",
+      "asked for": 400,
+      "received": 376,
+      "unsupported numbers": [],
+      "summary": "A smaller passenger boat will make four trips a day, but it cannot carry cars or trucks. Shop owners are worried about deliveries, and the island's clinic has begun to store extra medicine. The regional government will pay for a weekly cargo ship and has promised a helicopter for emergencies. The operator expects the new engine to use a fifth less fuel and to last 25 years."
+    },
+    {
+      "sample": "04-school",
+      "asked for": 100,
+      "received": 68,
+      "unsupported numbers": [],
+      "summary": "Late arrivals fell by 38% and pupils were more alert in the morning."
+    },
+    {
+      "sample": "04-school",
+      "asked for": 200,
+      "received": 194,
+      "unsupported numbers": [],
+      "summary": "Late arrivals fell by 38 per cent and pupils were more alert in the morning. Parents complained that the new timetable made it harder to get to work on time. Average exam results did not change."
+    },
+    {
+      "sample": "04-school",
+      "asked for": 400,
+      "received": 342,
+      "unsupported numbers": [],
+      "summary": "Parents complained that the new timetable made it harder to get to work on time. School opened a free breakfast room at 7:45, which about 60 pupils use each day. Head teacher wants to continue the trial for a second year before making the change permanent. Sports clubs lost training time in winter because the school day now ends after dark."
+    },
+    {
+      "sample": "05-bees",
+      "asked for": 100,
+      "received": 79,
+      "unsupported numbers": [],
+      "summary": "A few bees were trained to use one colour and were then placed in new colonies."
+    },
+    {
+      "sample": "05-bees",
+      "asked for": 200,
+      "received": 131,
+      "unsupported numbers": [],
+      "summary": "Most of the untrained bees copied the colour used by the trained one, even after they discovered that the other colour also worked."
+    },
+    {
+      "sample": "05-bees",
+      "asked for": 400,
+      "received": 370,
+      "unsupported numbers": [],
+      "summary": "A few bees were trained to use one colour and were then placed in new colonies. Most of the untrained bees copied the colour used by the trained bee. In colonies without a trained bee, only a few insects ever opened the box. The authors say that this shows a basic form of culture, although they warn that behaviour in a laboratory may differ from behaviour in the wild."
+    },
+    {
+      "sample": "06-bread",
+      "asked for": 100,
+      "received": 74,
+      "unsupported numbers": [],
+      "summary": "He now bakes only what customers have ordered by 6 pm on the previous day."
+    },
+    {
+      "sample": "06-bread",
+      "asked for": 200,
+      "received": 197,
+      "unsupported numbers": [],
+      "summary": "The owner used to throw away about 70 loaves a week. He now bakes only what customers have ordered by 6 pm on the previous day. Sales fell by 12 percent in the first month but have since recovered."
+    },
+    {
+      "sample": "06-bread",
+      "asked for": 400,
+      "received": 398,
+      "unsupported numbers": [],
+      "summary": "The owner used to throw away about 70 loaves a week. He now bakes only what customers have ordered by 6 pm on the previous day. Three other bakeries in the town have asked the owner to explain how the ordering system works. The money saved on flour and electricity has paid for a second oven, saving the owner's wages and energy bills, it has also paid for more than a month's worth of extra flour."
+    },
+    {
+      "sample": "07-bridge",
+      "asked for": 100,
+      "received": 83,
+      "unsupported numbers": [],
+      "summary": "The Alder Street bridge was built in 1968 and carries around 18,000 vehicles a day."
+    },
+    {
+      "sample": "07-bridge",
+      "asked for": 200,
+      "received": 196,
+      "unsupported numbers": [],
+      "summary": "The Alder Street bridge was built in 1968 and carries around 18,000 vehicles a day. The city says there is no risk of immediate collapse, but that a full inspection will take at least three weeks."
+    },
+    {
+      "sample": "07-bridge",
+      "asked for": 400,
+      "received": 386,
+      "unsupported numbers": [],
+      "summary": "The Alder Street bridge was built in 1968 and carries around 18,000 vehicles a day. Drivers are being sent to the ring road, and journeys are taking about 25 minutes longer. The sensors were installed only last year, after an earlier inspection found rust. If the support has to be replaced, the bridge could stay closed until the autumn, and repairs could cost up to 9 million dollars."
+    },
+    {
+      "sample": "08-phones",
+      "asked for": 100,
+      "received": 81,
+      "unsupported numbers": [],
+      "summary": "Half of the group attended weekly lessons on video calls, maps and online safety."
+    },
+    {
+      "sample": "08-phones",
+      "asked for": 200,
+      "received": 168,
+      "unsupported numbers": [],
+      "summary": "The other half received a printed guide. Six months later, those who took the lessons were making three times as many video calls and scored lower on a loneliness test."
+    },
+    {
+      "sample": "08-phones",
+      "asked for": 400,
+      "received": 377,
+      "unsupported numbers": [],
+      "summary": "Half of the group attended weekly lessons on video calls, maps and online safety. The other half received a printed guide. Six months later, those who took the lessons were making three times as many video calls and scored lower on a loneliness test. The course cost 85 dollars per person, and researchers say people who agreed to join may have been more sociable than average."
+    },
+    {
+      "sample": "09-river",
+      "asked for": 100,
+      "received": 98,
+      "unsupported numbers": [],
+      "summary": "Salmon have returned to the upper part of the River Tarn for the first time in more than 90 years."
+    },
+    {
+      "sample": "09-river",
+      "asked for": 200,
+      "received": 189,
+      "unsupported numbers": [],
+      "summary": "Salmon have returned to the upper part of the River Tarn for the first time in more than 90 years. Volunteers counted 46 adult fish in November, two years after an old mill dam was removed."
+    },
+    {
+      "sample": "09-river",
+      "asked for": 400,
+      "received": 400,
+      "unsupported numbers": [],
+      "summary": "Salmon have returned to the upper part of the River Tarn for the first time in more than 90 years. The dam had blocked the river since 1911 and no longer produced power. Removing it cost 1.4 million dollars, most of which came from a national nature fund. Biologists say that the fish will need cooler water in summer to survive, so the next step is to plant trees along eight kilometres of the bank."
+    },
+    {
+      "sample": "10-museum",
+      "asked for": 100,
+      "received": 99,
+      "unsupported numbers": [],
+      "summary": "The Maritime Museum will let visitors decide the price of their tickets every Wednesday from March."
+    },
+    {
+      "sample": "10-museum",
+      "asked for": 200,
+      "received": 174,
+      "unsupported numbers": [],
+      "summary": "The museum hopes to attract local families, who made up only 15 percent of its visitors last year. A two-month trial last autumn doubled the number of visitors on Wednesdays."
+    },
+    {
+      "sample": "10-museum",
+      "asked for": 400,
+      "received": 396,
+      "unsupported numbers": [],
+      "summary": "The Maritime Museum hopes to attract local families, who made up only 15 percent of its visitors last year. A two-month trial last autumn doubled the number of visitors on Wednesdays. The museum will not extend the offer to weekends, when its galleries are already full. The director said that the plan will be cancelled if the total income falls by more than 5 percent of the museum's galleries."
+    }
+  ]
+}

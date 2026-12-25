@@ -2,7 +2,7 @@ import pytest
 
 from documind.domain.errors import EmptyInputError, InvalidPageRangeError
 from documind.domain.models import PageRange
-from documind.domain.page_ranges import group_pages, parse_ranges
+from documind.domain.page_ranges import fill_gaps, group_pages, parse_ranges
 
 
 @pytest.mark.parametrize(
@@ -74,3 +74,18 @@ def test_groups_cover_every_page_once() -> None:
     labels = "aabacccbba"
     pages = [p for r, _ in group_pages(labels) for p in range(r.start, r.end + 1)]
     assert pages == list(range(1, len(labels) + 1))
+
+
+@pytest.mark.parametrize(
+    ("labels", "expected"),
+    [
+        (["a", None, "b"], ("a", "a", "b")),
+        ([None, None, "b", None], ("b", "b", "b", "b")),
+        (["a", "b"], ("a", "b")),
+        ([None, None], None),
+        ([], None),
+    ],
+    ids=["takes the page before", "start takes the next", "no gaps", "no labels", "no pages"],
+)
+def test_fills_gaps(labels: list[str | None], expected: tuple[str, ...] | None) -> None:
+    assert fill_gaps(labels) == expected

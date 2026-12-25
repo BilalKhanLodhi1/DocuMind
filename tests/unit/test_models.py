@@ -2,7 +2,14 @@ import dataclasses
 
 import pytest
 
-from documind.domain.models import Classification, Document, PageRange, SplitSuggestion, Summary
+from documind.domain.models import (
+    CharacterLimit,
+    Classification,
+    Document,
+    PageRange,
+    SplitSuggestion,
+    Summary,
+)
 
 
 @pytest.mark.parametrize(("start", "end"), [(0, 1), (-1, 2), (3, 2)])
@@ -62,3 +69,14 @@ def test_classification_rejects_inconsistent_scores(
 def test_split_suggestion_rejects_invalid_confidence() -> None:
     with pytest.raises(ValueError, match="probability"):
         SplitSuggestion(PageRange(1, 2), "invoice", 1.5)
+
+
+def test_split_suggestion_rejects_unclear_pages_outside_the_range() -> None:
+    with pytest.raises(ValueError, match="in the range"):
+        SplitSuggestion(PageRange(1, 2), "invoice", 0.9, unclear_pages=(3,))
+
+
+def test_a_character_limit_is_at_least_one() -> None:
+    assert CharacterLimit(1).characters == 1
+    with pytest.raises(ValueError, match="at least 1"):
+        CharacterLimit(0)

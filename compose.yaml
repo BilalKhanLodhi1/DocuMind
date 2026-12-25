@@ -27,5 +27,26 @@ services:
       - .:/app
     command: pytest -p no:cacheprovider -m "not integration" --cov=documind.domain --cov=documind.services --cov-fail-under=90
 
+  # Real tools, no network. Build the app image first:
+  # docker compose build app && docker compose run --rm --build integration
+  integration:
+    profiles: [test]
+    image: documind:integration
+    network_mode: none
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM documind:dev
+        USER root
+        COPY requirements-dev.txt /tmp/
+        RUN python -m ensurepip && python -m pip install --no-cache-dir -r /tmp/requirements-dev.txt
+        USER documind
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - .:/app:ro
+      - models:/models
+    command: pytest -p no:cacheprovider -m integration
+
 volumes:
   models:

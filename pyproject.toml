@@ -2,7 +2,10 @@
 pythonpath = ["src", "."]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
-markers = ["integration: uses real models, LibreOffice or PDF libraries; run in the app image"]
+markers = [
+    "integration: uses real models, LibreOffice or PDF libraries; run in the app image",
+    "models: also needs the downloaded AI models",
+]
 
 [tool.coverage.run]
 source = ["documind"]
@@ -10,7 +13,8 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
-exclude_also = ["\\.\\.\\."]
+# Only a line that is nothing but "...". A looser pattern also hides tuple[str, ...].
+exclude_also = ["^\\s*\\.\\.\\.$"]
 
 [tool.ruff]
 target-version = "py312"
@@ -23,6 +27,8 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT", "RUF", "S"]
 "tests/**" = ["S101"]
 # The Phase 0 script uses assert as its check, and runs LibreOffice from PATH.
 "scripts/**" = ["S101", "S603", "S607"]
+# It adds the source folder to the path before importing it.
+"evaluation/evaluate.py" = ["E402"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -30,3 +36,8 @@ strict = true
 mypy_path = "src"
 explicit_package_bases = true
 files = ["src", "tests"]
+
+# These libraries are installed only in the app image, or have no type information.
+[[tool.mypy.overrides]]
+module = ["docx.*", "gradio.*", "gradio_client.*", "huggingface_hub.*", "langdetect.*", "pdf2docx.*", "pptx.*", "pymupdf.*", "pypdf.*", "spaces.*", "torch.*", "transformers.*"]
+ignore_missing_imports = true

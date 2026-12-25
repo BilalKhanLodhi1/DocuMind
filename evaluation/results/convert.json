@@ -1,0 +1,59 @@
+{
+  "files": 5,
+  "failed": 0,
+  "rows": [
+    {
+      "file": "headings and text",
+      "Word to PDF words kept": 1.0,
+      "PDF to Word words kept": 1.0,
+      "headings before, after": [
+        1,
+        0
+      ],
+      "bold before, after": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "lists",
+      "Word to PDF words kept": 1.0,
+      "PDF to Word words kept": 1.0,
+      "headings before, after": [
+        1,
+        0
+      ],
+      "lists before, after": [
+        6,
+        0
+      ]
+    },
+    {
+      "file": "table with borders",
+      "Word to PDF words kept": 1.0,
+      "PDF to Word words kept": 1.0,
+      "tables before, after": [
+        1,
+        1
+      ]
+    },
+    {
+      "file": "table without borders",
+      "Word to PDF words kept": 1.0,
+      "PDF to Word words kept": 1.0,
+      "tables before, after": [
+        1,
+        1
+      ]
+    },
+    {
+      "file": "image",
+      "Word to PDF words kept": 1.0,
+      "PDF to Word words kept": 1.0,
+      "images before, after": [
+        1,
+        1
+      ]
+    }
+  ]
+}

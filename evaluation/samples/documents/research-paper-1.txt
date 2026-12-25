@@ -1,0 +1,6 @@
+Abstract. We study whether street trees reduce noise in residential areas. We measured sound
+levels on 32 streets and compared streets with and without mature trees. Dense planting reduced
+average levels by 2.1 decibels (p < 0.05).
+1. Introduction. Traffic noise affects health and sleep [1, 4]. Earlier studies examined
+barriers and road surfaces [2], but few examined vegetation. We contribute a new dataset and a
+regression model.
