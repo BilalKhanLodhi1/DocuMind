@@ -70,3 +70,24 @@ Each entry gives the options, the choice, the reason and the trade-off.
 - **Reason:** language detection is unreliable on short texts made of names and numbers, such as
   invoices, and would refuse valid documents.
 - **Trade-off:** labels for other languages are not tested. The page must say English only.
+
+## 11. One code base for Docker and ZeroGPU (25 Dec 2026)
+- **Options:** a separate Space version; checks for the environment in many places; one wrapper.
+- **Choice:** `adapters/gpu.py` borrows a GPU when the `spaces` package exists and otherwise does
+  nothing. `requirements.txt` names plain `torch`; the Dockerfile installs the CPU build first.
+- **Reason:** services and tests stay the same everywhere.
+- **Trade-off:** each model call asks for a GPU separately, so a long text makes several requests.
+  The wrapper is tested with an imitation; only the real Space can prove it fully.
+
+## 12. Show errors without details (25 Dec 2026)
+- **Options:** show or log the full error; log only the error type and code location.
+- **Choice:** the second. The error's own text is not logged.
+- **Reason:** a library's error can quote the document, and logs must never contain document text.
+- **Trade-off:** some bugs are harder to investigate.
+
+## 13. One processor thread per real core (25 Dec 2026)
+- **Options:** the PyTorch default (12 threads in Docker on this Mac); fewer.
+- **Choice:** half of the reported processors, at least 2.
+- **Measured:** the same summary took 4.4 and 4.1 s with 12 threads, 2.9 and 2.8 s with 6, and
+  2.8 s with 4.
+- **Trade-off:** on a machine whose processors are all real cores, half of them stay idle.

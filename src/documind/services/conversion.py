@@ -17,6 +17,19 @@ class ConversionService:
         self._pdf_to_word = pdf_to_word
         self._editor = editor
 
+    def convert(self, source: Path, folder: Path) -> Path:
+        """Convert a DOCX to PDF, or a PDF to DOCX, depending on the file's content.
+
+        Returns: the new file in ``folder``. See ``to_pdf`` and ``to_word``.
+        """
+        if validate_file(source, FileType.DOCX, FileType.PDF) is FileType.DOCX:
+            output = folder / "converted.pdf"
+            self.to_pdf(source, output)
+        else:
+            output = folder / "converted.docx"
+            self.to_word(source, output)
+        return output
+
     def to_pdf(self, source: Path, output: Path) -> None:
         """Convert a DOCX to PDF.
 

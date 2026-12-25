@@ -38,3 +38,22 @@
 - **Regression tests:** `test_longer_choices_allow_longer_summaries` and
   `test_summary_is_shorter_and_grows_with_the_choice`.
 - **Limit:** the model ends at whole sentences, so two choices can still match on some texts.
+
+## Bug 5: a button stayed on "Working…" after an error (25 Dec 2026)
+- **Symptom:** after a wrong page range, the message was shown but the Split button stayed
+  disabled until the page was reloaded.
+- **Cause:** the button was enabled again in a Gradio `then` step. The documentation says it runs
+  after failures too, but in Gradio 6.34 it did not run in the browser.
+- **Found by:** using the real page in Chrome. The HTTP tests had passed, because they call the
+  action directly and never see the button.
+- **Fix:** separate `success` and `failure` steps in `layout.py`. Checked again in Chrome.
+- **Regression test:** `test_every_button_is_enabled_again_after_success_and_failure`.
+
+## Bug 6: the app took minutes to start without internet (25 Dec 2026)
+- **Symptom:** with the network off, the page was not ready after 50 seconds. The log showed
+  "Temporary failure in name resolution" and repeated retries.
+- **Cause:** Transformers asks Hugging Face about each model on every start, even when the files are
+  saved. Earlier offline checks had set `HF_HUB_OFFLINE=1`, which hid the problem.
+- **Fix:** `_load_saved_or_download` in `hf_models.py` uses the saved copy first. The revision is
+  pinned, so there is nothing to update. An offline start now takes about 12 seconds.
+- **Regression test:** `test_network_is_used_only_when_files_are_missing`.

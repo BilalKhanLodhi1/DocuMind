@@ -15,6 +15,8 @@ ALLOWED = {
     "config.py": (),
     "ports.py": ("documind.domain",),
     "services": ("documind.domain", "documind.ports", "documind.config", "documind.services"),
+    "ui/handlers.py": ("documind.domain", "documind.services", "documind.ui"),
+    "ui": ("documind.domain", "documind.services", "documind.ui", "documind.config", "gradio"),
 }
 
 
