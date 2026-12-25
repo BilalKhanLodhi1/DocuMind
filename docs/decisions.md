@@ -42,3 +42,17 @@ Each entry gives the options, the choice, the reason and the trade-off.
 - **Reason:** the brief asks for Spaces, and new Docker Spaces now need a paid plan.
 - **Trade-off:** a second environment to support, daily GPU quotas for visitors, and documents
   sent to the Space leave the user's computer.
+
+## 7. Fail a PDF to Word conversion if any page fails (25 Dec 2026)
+- **Options:** keep the pdf2docx default, which skips a failed page and reports success; or fail.
+- **Choice:** fail with a clear message (`raw_exceptions=True`).
+- **Reason:** a document with a missing page and no warning is worse than an error.
+- **Trade-off:** one bad page stops the whole conversion.
+
+## 8. Remote links inside Word files (25 Dec 2026)
+- **Risk:** on a public server, an uploaded file could make LibreOffice request internal addresses.
+- **Checked:** five kinds of remote link (image, older VML image, picture field, text field and
+  template). LibreOffice 26.8.3 requested none of them, even with default settings.
+- **Choice:** still block remote links, macros and active content in each job's profile.
+- **Reason:** a second layer costs nothing and protects us if the default changes.
+- **Trade-off:** none seen in our tests.

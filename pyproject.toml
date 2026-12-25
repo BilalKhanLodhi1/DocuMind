@@ -30,3 +30,8 @@ strict = true
 mypy_path = "src"
 explicit_package_bases = true
 files = ["src", "tests"]
+
+# These libraries are installed only in the app image, or have no type information.
+[[tool.mypy.overrides]]
+module = ["docx.*", "pdf2docx.*", "pymupdf.*", "pypdf.*"]
+ignore_missing_imports = true

@@ -73,10 +73,19 @@ class FakeTextExtractor:
 
 
 class FakePdfEditor:
-    """Treats each line of a text file as one page."""
+    """Uses text files: a PDF header line, then one line per page.
+
+    With ``loses_pages`` it drops the last page of everything it writes.
+    """
+
+    def __init__(self, loses_pages: bool = False) -> None:
+        self.loses_pages = loses_pages
+
+    def _write(self, output: Path, pages: Sequence[str]) -> None:
+        output.write_text("\n".join(["%PDF-fake", *(pages[:-1] if self.loses_pages else pages)]))
 
     def _read(self, path: Path) -> list[str]:
-        pages = path.read_text().splitlines()
+        pages = path.read_text().splitlines()[1:]
         if not pages:
             raise CorruptDocumentError("The PDF is damaged.")
         return pages
@@ -85,24 +94,26 @@ class FakePdfEditor:
         return len(self._read(path))
 
     def merge(self, paths: Sequence[Path], output: Path) -> None:
-        output.write_text("\n".join(page for path in paths for page in self._read(path)))
+        self._write(output, [page for path in paths for page in self._read(path)])
 
     def extract_pages(self, path: Path, pages: PageRange, output: Path) -> None:
-        output.write_text("\n".join(self._read(path)[pages.start - 1 : pages.end]))
+        self._write(output, self._read(path)[pages.start - 1 : pages.end])
 
 
 class FakeConverter:
-    """Copies the source, fails, or writes nothing, as configured."""
+    """Writes ``result``, fails, or writes nothing when ``result`` is ``None``."""
 
-    def __init__(self, fails: bool = False, writes_output: bool = True) -> None:
+    def __init__(self, result: bytes | None = None, fails: bool = False) -> None:
+        self.result = result
         self.fails = fails
-        self.writes_output = writes_output
+        self.calls = 0
 
     def convert(self, source: Path, output: Path) -> None:
+        self.calls += 1
         if self.fails:
             raise ConversionError("The conversion failed.")
-        if self.writes_output:
-            output.write_bytes(source.read_bytes())
+        if self.result is not None:
+            output.write_bytes(self.result)
 
 
 # mypy checks here that each fake still matches its port.

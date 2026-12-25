@@ -54,11 +54,12 @@ jobs:
           pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/torch.txt"
 
   image:
-    name: Build the Docker image
+    name: Build the image and test it with real documents
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [checks, audit]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --tag documind:ci .
+      - run: docker compose build app
+      - run: docker compose run --rm integration
