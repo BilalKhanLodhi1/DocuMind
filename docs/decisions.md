@@ -37,6 +37,7 @@ Each entry gives the options, the choice, the reason and the trade-off.
 - **Trade-off:** it must be reviewed again. Remove the exception when Pillow releases a fix.
 
 ## 6. Host on a free ZeroGPU Space (25 Dec 2026)
+- **Status:** replaced by decision 19 on 26 Dec 2026.
 - **Options:** local demo only; Docker Space with PRO ($9 a month); Gradio Space on ZeroGPU (free).
 - **Choice:** ZeroGPU, and keep Docker for development and as the offline backup.
 - **Reason:** the brief asks for Spaces, and new Docker Spaces now need a paid plan.
@@ -134,3 +135,13 @@ Each entry gives the options, the choice, the reason and the trade-off.
   layer changed. Nothing is loaded from the web, so the page still works offline.
 - **Trade-off:** some rules depend on Gradio's page structure. Its version is pinned, and the page
   must be looked at again after an upgrade.
+
+## 19. Deliver from GitHub and run locally, without a Space for now (26 Dec 2026)
+- **Problem:** Hugging Face hosts Python Spaces only for paid plans, or on ZeroGPU for free accounts
+  older than 30 days. The project's account was created on 25 Dec 2026. Decision 6 missed this.
+- **Options:** PRO for one month ($9); GitHub Codespaces; the repository, screenshots and a live
+  demo on a laptop.
+- **Choice:** the repository, screenshots and a live demo.
+- **Reason:** it is free, it works without internet, and it is already tested from a fresh clone.
+- **Trade-off:** the brief asks for Spaces, so that requirement is not met yet, and there is no link
+  that opens the app. The deployment files stay in the project but are untested on a real Space.
