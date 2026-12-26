@@ -40,6 +40,8 @@ Tool: Claude Code (Claude Opus 5.6). Entries record what actually happened.
 14. It expected at least 70 percent of 150 characters to be used, but the text had no sentence
     short enough. Its first repair made summaries worse and slower, so it was removed and the
     test was corrected.
+15. It recommended a free ZeroGPU Space without noticing that the account must be more than 30
+    days old. This was found when the student tried to create the Space. See decision 19.
 
 ## Student review
 To be completed by the student: which code was read, what was questioned and what was changed.

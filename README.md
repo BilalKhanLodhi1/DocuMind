@@ -47,7 +47,7 @@ downloads two AI models (1.6 GB). After that it works without the internet. Pres
 ## Privacy
 
 - **On your computer:** documents never leave it. Only this computer can open the page.
-- **On the public demo:** files are uploaded to Hugging Face's servers. Do not use private documents.
+- **There is no public demo yet.** If you host the app yourself, files are uploaded to that server.
 - Uploads and results are temporary and are deleted automatically. Document text is never logged.
 
 ## Limits

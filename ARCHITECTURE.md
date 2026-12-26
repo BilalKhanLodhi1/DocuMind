@@ -50,7 +50,7 @@ Smart Split connects the AI to the PDF tools, so the project is one system rathe
 | Read PPTX | `python-pptx` | Same design as `python-docx`; MIT licence |
 | Word to PDF | LibreOffice headless | Good fidelity and works on Linux |
 | Quality | pytest, pytest-cov, ruff, mypy, bandit, pip-audit | Testing, style, types, security |
-| Running | Docker Compose for development and the offline demo; a Hugging Face Space for the public demo | One command to start locally; a link anyone can open |
+| Running | Docker Compose for development and the demo; a Hugging Face Space later (changed 26-12-2026) | One command to start locally; see constraint 3 for the Space |
 | CI/CD | GitHub Actions: checks, then Docker image build | Every push is verified and proven buildable |
 
 Starting pins (checked 25-12-2026; confirm they install together in Phase 0):
@@ -59,9 +59,9 @@ Starting pins (checked 25-12-2026; confirm they install together in Phase 0):
 ### Known constraints: do not rediscover these
 1. **`pipeline("summarization")` was removed in Transformers v5.** Use `AutoTokenizer` + `AutoModelForSeq2SeqLM` + `model.generate()`. The `zero-shot-classification` pipeline can be used if Phase 0 confirms it.
 2. **The development Mac is Intel (x86_64).** Current PyTorch and PyMuPDF (used by `pdf2docx`) have no Intel Mac wheels. Develop and run in **Docker (Linux)**. Do not try to install the full stack on macOS.
-3. **The app runs in two places** (changed 25-12-2026; it was local only):
+3. **The app is delivered locally, and prepared for a Space** (changed 26-12-2026):
    - *Locally*, in Docker on the CPU. Install the CPU build of PyTorch to keep the image smaller.
-   - *Hosted*, as a Gradio Space on ZeroGPU. New Docker Spaces need a paid plan; a free account in good standing can host two ZeroGPU Spaces. The Space installs `requirements.txt` and `packages.txt` itself, needs a CUDA build of PyTorch, and gives each visitor a small daily GPU quota.
+   - *Hosted*, as a Gradio Space on ZeroGPU. New Docker Spaces need a paid plan; a free account can host two ZeroGPU Spaces only when it is more than 30 days old. The student's account was created on 25-12-2026, so this is not possible before late January 2027, and it has never been tested. The Space installs `requirements.txt` and `packages.txt` itself, needs a CUDA build of PyTorch, and gives each visitor a small daily GPU quota.
    - Keep the difference in `app.py` and the Hugging Face adapter. Services must not know where they run.
 4. Models download on the first run. Keep them in a Docker volume so later runs, including the viva, work offline.
 5. The summarization repository has only `.bin` weights, not safetensors. Pin the model revision and load with `weights_only=True`.
@@ -295,7 +295,7 @@ Report failures as well as successes. State that the sample is small.
 ## 12. Git, CI/CD and evidence
 - Work on short feature branches and merge through pull requests. Use messages such as `feat: add page range parser`. This is a one-person project.
 - **CI on every push:** ruff, mypy, unit tests with coverage, bandit, pip-audit. Unit tests must not need PyTorch.
-- **On `main` after CI passes:** build the Docker image to prove that the app can be delivered. Then deploy to the Space.
+- **On `main` after CI passes:** build the Docker image to prove that the app can be delivered. The deploy step for the Space stays off until `HF_SPACE` is set.
 - Keep model files, uploads, generated files and `.env` out of Git.
 - The README must let someone clone the repository and start the app with `docker compose up --build`.
 - `docs/decisions.md`: options considered, choice, reason, trade-off.
@@ -310,7 +310,7 @@ Report failures as well as successes. State that the sample is small.
 | **1. Core** (25-26 Dec) | Structure, domain, ports, fakes, validation, CI | Unit tests and CI pass |
 | **2. PDF tools** (26 Dec) | Merge, split, both conversions | Contracts pass on real files |
 | **3. AI** (26-27 Dec) | Summarize, classify, summary check | Works with fakes and real models |
-| **4. UI and packaging** (27 Dec) | Tabs, error messages, README, Space deployment | All Must features work from a fresh clone and on the Space |
+| **4. UI and packaging** (27 Dec) | Tabs, error messages, README, deployment files for a Space | All Must features work from a fresh clone |
 | **5. Smart Split** (27 Dec) | Suggest, edit, confirm, split | Coverage rule tested |
 | **6. Evidence** (28 Dec) | Evaluation, screenshots, report, slides, viva practice | Section 14 complete |
 
@@ -325,7 +325,7 @@ If time runs short, cut in this order: F7, then F8. Never cut tests, error handl
 | Empty / long text, unsupported language, model failure | Sections 7, 9 |
 | At least 10 unit tests | Section 11 |
 | Meaningful Git history | Section 12 |
-| Deploy on Spaces; submit repository/app link and screenshots | GitHub link, ZeroGPU Space and screenshots; the local Docker demo is the backup for the viva |
+| Deploy on Spaces; submit repository/app link and screenshots | **Partly met:** GitHub link, screenshots and a live Docker demo. Not on Spaces; see constraint 3 |
 | Clean code, refactoring, debugging, secure coding, CI/CD | Sections 4, 9, 12 |
 | Justify decisions, examine results, limitations | Sections 3, 8, 11 |
 | Verify AI-generated code | Section 12, `ai-usage.md` |
