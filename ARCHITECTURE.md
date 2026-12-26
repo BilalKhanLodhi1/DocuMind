@@ -151,6 +151,7 @@ documind/
 │   ├── results/               # saved output of evaluate.py
 │   ├── scoring.py
 │   ├── ratings.md             # human scores for the summaries
+│   ├── ai-review.md           # AI scores for the summaries, labelled as such
 │   └── evaluate.py
 └── docs/
     ├── decisions.md
@@ -286,7 +287,7 @@ Unit tests use fakes. Integration tests, marked `integration`, use the real mode
 
 `evaluation/evaluate.py` measures:
 - classification accuracy and a confusion table on at least 20 labelled samples;
-- summary time and compression, plus human ratings (1 to 5) for accuracy and clarity on 10 texts;
+- summary time and compression, plus human ratings (1 to 5) for accuracy and clarity on 10 texts (human ratings still open on 26-12-2026; a labelled AI review is in `evaluation/ai-review.md`);
 - Smart Split boundaries found correctly on 5 combined PDFs;
 - conversion success, with notes on lost formatting.
 

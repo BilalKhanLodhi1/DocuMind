@@ -25,7 +25,8 @@ Ten articles of 105 to 120 words, Medium length.
 | Average reduction | 58% |
 | Numbers not found in the source | 0 |
 | Longest accepted text (50,000 characters) | 111 s, Detailed length |
-| Human ratings | See `ratings.md` |
+| Human ratings | Not done yet; the sheet is `ratings.md` |
+| AI review, not independent | Accuracy 4.6 and clarity 3.3 of 5; main point included in 6 of 10; see `ai-review.md` |
 
 The model mostly copies sentences from the article. It can leave out the main point: the summary of
 `07-bridge` never says that the bridge is closed.
